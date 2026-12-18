@@ -131,6 +131,7 @@ footer{color:var(--mute);font-size:14px;padding-bottom:32px}
 .plist li b{font-weight:600}
 .plist li small{display:block;color:#5b6b77;font-size:13px}
 .plist li[aria-selected=true],.plist li:hover{background:#e3f1f8}
+.qmatch{margin:8px 2px 0;font-size:15px;font-weight:600;color:var(--headink)}.qmatch[hidden]{display:none}
 .plist li.none{cursor:default;color:#5b6b77}.plist li.none:hover{background:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -157,6 +158,7 @@ footer{color:var(--mute);font-size:14px;padding-bottom:32px}
         <button id="qBtn" class="drop" type="button" aria-label="Show all places, A to Z" aria-controls="plist" aria-expanded="false">▾</button>
         <ul id="plist" class="plist" role="listbox" aria-label="Places" hidden></ul>
       </div>
+      <p class="qmatch" id="qMatch" hidden></p>
     </div>
     <div id="datesBox" hidden>
       <div class="datebox"><label for="start">First day</label><input id="start" type="date"></div>
@@ -197,7 +199,7 @@ footer{color:var(--mute);font-size:14px;padding-bottom:32px}
     </div>
   </details>
 </div></main>
-<footer class="band"><div class="wrap">Holiday dates come from Singapore’s MOM and China’s State Council; full sources are under “How the dates are worked out”. Always check holidays and flights before you book. <span class="small">Version 18 Dec 2026, 10:44 AM.</span></div></footer>
+<footer class="band"><div class="wrap">Holiday dates come from Singapore’s MOM and China’s State Council; full sources are under “How the dates are worked out”. Always check holidays and flights before you book. <span class="small">Version 18 Dec 2026, 10:57 AM.</span></div></footer>
 
 <script>
 {
@@ -474,30 +476,31 @@ const DATA={
   ['twoweeks','Two weeks','12 to 16 days',12,16]
  ],
  // Places in the "Where to?" list (shown A to Z, so order here does not matter).
- // code, name, places in it, flight from Singapore, 1 if in Asia, suggested length, group (EU = Europe), other words people may type
+ // code, name, places in it, flight from Singapore, 1 if in Asia, suggested length, group (EU = Europe),
+ // cities and other names people may type, comma-separated (typing one keeps it in the box, e.g. "United Kingdom \u00b7 London")
  places:[
-  ['AU','Australia','Perth, Melbourne, Sydney and more','5h to Perth, about 7h 40m to the east coast',0,'week','','Perth Melbourne Sydney Brisbane Gold Coast'],
-  ['KH','Cambodia','Siem Reap and Angkor, Phnom Penh','About 2h',1,'weekend','','Angkor Wat'],
+  ['AU','Australia','Perth, Melbourne, Sydney and more','5h to Perth, about 7h 40m to the east coast',0,'week','','Perth, Melbourne, Sydney, Brisbane, Gold Coast'],
+  ['KH','Cambodia','Siem Reap and Angkor, Phnom Penh','About 2h',1,'weekend','','Siem Reap, Angkor Wat, Phnom Penh'],
   ['CN','China','Beijing, Shanghai, Chengdu, Yunnan, Guilin, Zhangjiajie, Harbin, Xinjiang, Inner Mongolia and more','About 4h to Kunming or Guangzhou, 5h to Chengdu or Shanghai, 6h to 6h 30m to Beijing; Harbin, Xinjiang and Inner Mongolia need a change',1,'week','',''],
-  ['FR','France','Paris, Nice, Provence and more','About 13h 30m direct to Paris',0,'twoweeks','EU','Paris Nice Lyon'],
-  ['DE','Germany','Munich, Berlin, Frankfurt and more','About 12h 30m to 13h direct to Frankfurt or Munich',0,'twoweeks','EU','Munich Berlin Frankfurt'],
-  ['HK','Hong Kong','Plus Macau','3h 50m',1,'weekend','','Macau Macao'],
-  ['ID','Indonesia','Bintan, Batam, Bali and more','Ferry about 1h to Bintan or Batam, 2h 40m to Bali',1,'weekend','','Bali Jakarta Lombok'],
-  ['IT','Italy','Rome, Florence, Venice, Milan and more','About 12h 30m to 13h direct to Milan; Rome usually needs a change',0,'twoweeks','EU','Rome Florence Venice Milan'],
-  ['JP','Japan','Tokyo, Osaka, Kyoto, Hokkaido and more','6h 30m to 7h 30m',1,'week','','Tokyo Osaka Kyoto Hokkaido Sapporo'],
-  ['MY','Malaysia','Kuala Lumpur, Penang and more','1h to 1h 30m',1,'weekend','','KL Kuala Lumpur Penang Malacca Melaka Langkawi'],
-  ['MV','Maldives','Resort islands near Mal\u00e9','About 4h 30m direct',1,'week','','Male'],
-  ['NL','Netherlands','Amsterdam and more','About 13h direct to Amsterdam',0,'twoweeks','EU','Amsterdam Holland'],
-  ['NZ','New Zealand','North and South Island','10h to Auckland',0,'twoweeks','','Auckland Queenstown Christchurch'],
-  ['PH','Philippines','Manila, Cebu, Boracay, Palawan and more','About 3h 30m to Manila or Cebu',1,'weekend','','Manila Cebu Boracay Palawan'],
-  ['KR','South Korea','Seoul, Busan, Jeju and more','6h 20m',1,'week','','Korea Seoul Busan Jeju'],
-  ['ES','Spain','Barcelona, Madrid, Seville and more','About 14h to 16h, usually with a change',0,'twoweeks','EU','Barcelona Madrid Seville'],
-  ['CH','Switzerland','Zurich, Lucerne, Interlaken and the Alps','About 13h direct to Zurich',0,'twoweeks','EU','Swiss Zurich Lucerne Interlaken Geneva'],
+  ['FR','France','Paris, Nice, Provence and more','About 13h 30m direct to Paris',0,'twoweeks','EU','Paris, Nice, Lyon, Provence'],
+  ['DE','Germany','Munich, Berlin, Frankfurt and more','About 12h 30m to 13h direct to Frankfurt or Munich',0,'twoweeks','EU','Munich, Berlin, Frankfurt'],
+  ['HK','Hong Kong','Plus Macau','3h 50m',1,'weekend','','Macau, Macao'],
+  ['ID','Indonesia','Bintan, Batam, Bali and more','Ferry about 1h to Bintan or Batam, 2h 40m to Bali',1,'weekend','','Bali, Bintan, Batam, Jakarta, Lombok'],
+  ['IT','Italy','Rome, Florence, Venice, Milan and more','About 12h 30m to 13h direct to Milan; Rome usually needs a change',0,'twoweeks','EU','Rome, Florence, Venice, Milan'],
+  ['JP','Japan','Tokyo, Osaka, Kyoto, Hokkaido and more','6h 30m to 7h 30m',1,'week','','Tokyo, Osaka, Kyoto, Hokkaido, Sapporo'],
+  ['MY','Malaysia','Kuala Lumpur, Penang and more','1h to 1h 30m',1,'weekend','','Kuala Lumpur, KL, Penang, Malacca, Melaka, Langkawi'],
+  ['MV','Maldives','Resort islands near Mal\u00e9','About 4h 30m direct',1,'week','','Mal\u00e9, Male'],
+  ['NL','Netherlands','Amsterdam and more','About 13h direct to Amsterdam',0,'twoweeks','EU','Amsterdam, Holland'],
+  ['NZ','New Zealand','North and South Island','10h to Auckland',0,'twoweeks','','Auckland, Queenstown, Christchurch'],
+  ['PH','Philippines','Manila, Cebu, Boracay, Palawan and more','About 3h 30m to Manila or Cebu',1,'weekend','','Manila, Cebu, Boracay, Palawan'],
+  ['KR','South Korea','Seoul, Busan, Jeju and more','6h 20m',1,'week','','Korea, Seoul, Busan, Jeju'],
+  ['ES','Spain','Barcelona, Madrid, Seville and more','About 14h to 16h, usually with a change',0,'twoweeks','EU','Barcelona, Madrid, Seville'],
+  ['CH','Switzerland','Zurich, Lucerne, Interlaken and the Alps','About 13h direct to Zurich',0,'twoweeks','EU','Swiss, Zurich, Lucerne, Interlaken, Geneva'],
   ['TW','Taiwan','Taipei and around the island','4h 40m',1,'week','','Taipei'],
-  ['TH','Thailand','Bangkok, Phuket and more','1h 35m to 2h 25m',1,'weekend','','Bangkok Phuket Chiang Mai Krabi'],
-  ['TR','Turkey','Istanbul, Cappadocia and more','About 11h direct to Istanbul',0,'twoweeks','','Turkiye T\u00fcrkiye Istanbul Cappadocia'],
-  ['GB','United Kingdom','London, Edinburgh and more','About 13h 30m to 14h direct to London',0,'twoweeks','EU','UK England Britain London Scotland Edinburgh'],
-  ['VN','Vietnam','Ho Chi Minh City, Da Nang, Hanoi and more','2h to 3h 20m',1,'week','','Saigon Hanoi Da Nang Hoi An']
+  ['TH','Thailand','Bangkok, Phuket and more','1h 35m to 2h 25m',1,'weekend','','Bangkok, Phuket, Chiang Mai, Krabi'],
+  ['TR','Turkey','Istanbul, Cappadocia and more','About 11h direct to Istanbul',0,'twoweeks','','T\u00fcrkiye, Turkiye, Istanbul, Cappadocia'],
+  ['GB','United Kingdom','London, Edinburgh and more','About 13h 30m to 14h direct to London',0,'twoweeks','EU','UK, England, Britain, London, Scotland, Edinburgh'],
+  ['VN','Vietnam','Ho Chi Minh City, Da Nang, Hanoi and more','2h to 3h 20m',1,'week','','Ho Chi Minh City, Saigon, Hanoi, Da Nang, Hoi An']
  ],
 // China regions: id, name, area, best months (1-12), flight from Singapore, suggested length, note
  cn:[
@@ -551,10 +554,11 @@ const YEARS=Object.keys(DATA.years).map(Number).sort((a,b)=>a-b);
 const LENS=Object.fromEntries(DATA.lengths.map(([k,n,r,a,b])=>[k,{k,n,r,a,b}]));
 // one list of places: countries and cities, then places in China
 const P=[];
-for(const [cc,name,places,flight,asia,len,grp,also] of DATA.places)P.push({id:cc.toLowerCase(),cc,grp:grp||'',name:cc==='CN'?'China (anywhere)':name,places,flight,asia:!!asia,len,also:also||''});
-for(const [id,name,area,months,flight,len,note] of DATA.cn)P.push({id:'cn-'+id,cc:'CN',grp:'',name,area,months,flight,asia:true,len,note,places:'China, '+area,also:'China'});
+for(const [cc,name,places,flight,asia,len,grp,also] of DATA.places)P.push({id:cc.toLowerCase(),cc,grp:grp||'',name:cc==='CN'?'China (anywhere)':name,places,flight,asia:!!asia,len,also:(also||'').split(',').map(x=>x.trim()).filter(Boolean)});
+for(const [id,name,area,months,flight,len,note] of DATA.cn)P.push({id:'cn-'+id,cc:'CN',grp:'',name,area,months,flight,asia:true,len,note,places:'China, '+area,also:[]});
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
-const AZ=P.slice().sort((a,b)=>a.name.localeCompare(b.name));
+const az=(a,b)=>{const x=a.name.toLowerCase(),y=b.name.toLowerCase();return x<y?-1:x>y?1:0};
+const AZ=P.slice().sort(az);
 const now=new Date();
 const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
 let YD,HOL,holAt,CROWDS,END,EARLY;
@@ -615,7 +619,7 @@ function tags(w,p,brief){
 }
 
 /* ---------- state ---------- */
-let S={year:2027,mode:'where',place:'',month:4,start:'',len:null,focus:null,hideAvoid:false,lieu:false,afterWork:false,ignoreSG:false};
+let S={year:2027,mode:'where',place:'',label:'',month:4,start:'',len:null,focus:null,hideAvoid:false,lieu:false,afterWork:false,ignoreSG:false};
 try{const s=JSON.parse(localStorage.getItem('lp2027c')||'null');if(s)S={...S,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem('lp2027c',JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -644,26 +648,44 @@ $('lens').innerHTML='<label class="l" for="days">How many days?</label><input id
 
 /* ---------- place search box with an A to Z list ---------- */
 let typed='',listOpen=false,act=-1;
+// each match is {p, city}: city is set when what was typed matched a city or other name, not the place name
 function matches(){
  const q=typed.trim().toLowerCase();
- if(!q)return AZ;
- const sc=p=>{const n=p.name.toLowerCase();return n.startsWith(q)?0:n.split(/[ (]/).some(w=>w.startsWith(q))?1:n.includes(q)?2:(p.places+' '+p.also).toLowerCase().includes(q)?3:9};
- return AZ.filter(p=>sc(p)<9).sort((a,b)=>sc(a)-sc(b)||a.name.localeCompare(b.name));
+ if(!q)return AZ.map(p=>({p,city:''}));
+ const out=[];
+ for(const p of AZ){
+  const n=p.name.toLowerCase();
+  let sc=n.startsWith(q)?0:n.split(/[ (,]+/).some(w=>w.startsWith(q))?1:9,city='';
+  if(sc>1){const a=p.also.find(x=>x.toLowerCase().startsWith(q))||p.also.find(x=>x.toLowerCase().split(/\s+/).some(w=>w.startsWith(q)));if(a){sc=2;city=a}}
+  if(sc>2&&n.includes(q))sc=3;
+  if(sc>3){const a=p.also.find(x=>x.toLowerCase().includes(q));if(a){sc=4;city=a}else if(p.places.toLowerCase().includes(q))sc=5}
+  if(sc<9)out.push({p,city,sc});
+ }
+ return out.sort((a,b)=>a.sc-b.sc||az(a.p,b.p));
 }
+const rowName=m=>m.city?m.p.name+' \u00b7 '+m.city:m.p.name;
 function renderList(){
  const ul=$('plist');
  ul.hidden=!listOpen;$('q').setAttribute('aria-expanded',listOpen);$('qBtn').setAttribute('aria-expanded',listOpen);
  if(!listOpen){ul.innerHTML='';return}
  const m=matches();
  if(act>=m.length)act=m.length-1;
- ul.innerHTML=m.length?m.map((p,i)=>'<li role="option" id="opt'+i+'" data-p="'+p.id+'" aria-selected="'+(i===act||(act<0&&p.id===S.place))+'"><b>'+esc(p.name)+'</b><small>'+esc(p.area?'China, '+p.area:p.places)+'</small></li>').join('')
+ ul.innerHTML=m.length?m.map((x,i)=>'<li role="option" id="opt'+i+'" data-i="'+i+'" aria-selected="'+(i===act||(act<0&&x.p.id===S.place&&(x.city||'')===(S.label||'')))+'"><b>'+esc(rowName(x))+'</b><small>'+esc(x.p.area?'China, '+x.p.area:x.p.places)+'</small></li>').join('')
   :'<li class="none">No match. Try a country, such as Japan, or a city, such as London.</li>';
  if(act>=0){$('q').setAttribute('aria-activedescendant','opt'+act);const a=$('opt'+act);if(a)a.scrollIntoView({block:'nearest'})}else $('q').removeAttribute('aria-activedescendant');
 }
 function openList(){listOpen=true;renderList()}
 function closeList(){listOpen=false;typed='';act=-1;renderList();showPlaceName()}
-function showPlaceName(){if(document.activeElement!==$('q')||!listOpen)$('q').value=byId[S.place]?byId[S.place].name:''}
-function choose(id){if(!byId[id])return;S.focus=null;S.place=id;S.days=null;save();listOpen=false;typed='';act=-1;$('q').blur();render()}
+function showPlaceName(){
+ const p=byId[S.place];
+ if(document.activeElement!==$('q')||!listOpen)$('q').value=p?(S.label||p.name):'';
+ // under the box: the place the dates are for, when a city or other name was typed
+ $('qMatch').hidden=!(p&&S.label);$('qMatch').textContent=p&&S.label?p.name+' \u00b7 '+S.label:'';
+}
+// pick a place; keep what was typed in the box when it was a city (e.g. London)
+function setPlace(m,label){S.focus=null;S.place=m.p.id;S.label=m.city?label:'';S.days=null;save()}
+function typedLabel(m){const t=typed.trim();return m.city&&t&&m.city.toLowerCase()===t.toLowerCase()?t:m.city}
+function choose(m){if(!m)return;setPlace(m,typedLabel(m));listOpen=false;typed='';act=-1;$('q').blur();render()}
 
 function sync(){
  $('mWhere').setAttribute('aria-pressed',S.mode==='where');$('mWhen').setAttribute('aria-pressed',S.mode==='when');
@@ -708,6 +730,7 @@ function windowCard(w,i,p,withWhen){
 }
 const legend=()=>'<div class="legend">'+(S.ignoreSG?'':'<span style="--k:var(--leave)">Leave</span><span style="--k:var(--hol)">Public holiday</span>')+'<span style="--k:var(--wk)">Weekend</span>'+(S.lieu||S.afterWork?'<span style="--k:var(--coralbg)">No leave needed</span>':'')+'</div>';
 
+const setOn=()=>{const o=[];if(S.ignoreSG)o.push('ignoring Singapore holidays');if(S.hideAvoid)o.push('skipping crowded dates');if(S.lieu)o.push('day in lieu');if(S.afterWork)o.push('flying after work');return o.length?'<p class="small" style="margin:6px 0 0">Settings on: '+o.join(', ')+'. This phone remembers them; change them under Leave settings or the tick box above.</p>':''};
 function renderWhere(){
  const p=byId[S.place];
  if(!p){$('results').innerHTML='<div class="empty">Type a place above, or tap \u25be to pick one from the list, to see its best dates.</div>';return}
@@ -727,7 +750,7 @@ function renderWhere(){
  const notes=p.months?['Best season: '+MS2(p.months)+'. '+p.note]:(DATA.notes[p.cc]||[]).concat(p.grp?DATA.notes[p.grp]||[]:[]);
  const cn=P.filter(x=>x.area);
  $('results').innerHTML=
- '<div class="rhead"><h2>'+esc(p.area?'China: '+p.name:p.name)+', '+L.n.toLowerCase()+(YD.official?'':' in '+Y)+'</h2><p>'+(p.area?'':esc(p.places)+'. ')+'Flight: '+esc(p.flight)+'.'+(S.days?'':' Trip length suggested for this place.')+(fw?' Your '+MONL[fm]+' dates are marked in blue, with the best dates in the rest of the year around them, in date order.':'')+'</p></div>'+
+ '<div class="rhead"><h2>'+esc(p.area?'China: '+p.name:p.name)+', '+L.n.toLowerCase()+(YD.official?'':' in '+Y)+'</h2><p>'+(p.area?'':esc(p.places)+'. ')+'Flight: '+esc(p.flight)+'.'+(S.days?'':' Trip length suggested for this place.')+(fw?' Your '+MONL[fm]+' dates are marked in blue, with the best dates in the rest of the year around them, in date order.':'')+'</p>'+setOn()+'</div>'+
  (ws.length?'<div class="res"><div>'+ws.map((w,i)=>windowCard(w,i,p,true)).join('')+'</div><aside class="calside" aria-label="Calendar">'+calHTML(ws[pick])+'</aside></div>':'<div class="empty">No dates fit. Untick "Skip crowded dates" under Leave settings.</div>')+
  (p.id==='cn'?'<div class="panel"><p><b>Holidays are the same across China, but the best season is not.</b> Type a place, such as Chengdu or Harbin, to see dates in its best season. The usual best months:</p>'+cn.map(r=>'<div class="season"><b>'+esc(r.name)+'</b><span>'+MS2(r.months)+'</span></div>').join('')+'</div>':'')+
  (notes.length?'<div class="panel">'+notes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</div>':'')+
@@ -741,7 +764,7 @@ function renderWhen(){
  const h=holsIn(m);
  const good=rows.filter(r=>r.w.lvl<2&&!r.w.off),rest=rows.filter(r=>r.w.lvl>=2||r.w.off);
  const row=r=>'<button class="row" data-p="'+r.p.id+'"><b>'+esc(r.p.area?r.p.name+', China':r.p.name)+'</b><span class="lv"><b>'+(S.ignoreSG?r.w.len:r.w.leave)+'</b><small>'+(S.ignoreSG?'days':'leave '+(r.w.leave===1?'day':'days'))+'</small></span><span class="when">'+fmtRange(r.w.s,r.w.e)+' \u00b7 '+pl(r.w.len,'day')+'</span>'+tags(r.w,r.p,true)+'</button>';
- $('results').innerHTML='<div class="rhead"><h2>'+MONL[m]+' '+Y+', '+L.n.toLowerCase()+'</h2><p>'+(h.length?'Holidays this month: '+esc(h.join(', '))+(HOL.some(x=>x.est&&new Date(x.t).getUTCMonth()===m)?' (estimated)':'')+'. ':'')+'Tap a place for all its dates.</p></div>'+
+ $('results').innerHTML='<div class="rhead"><h2>'+MONL[m]+' '+Y+', '+L.n.toLowerCase()+'</h2><p>'+(h.length?'Holidays this month: '+esc(h.join(', '))+(HOL.some(x=>x.est&&new Date(x.t).getUTCMonth()===m)?' (estimated)':'')+'. ':'')+'Tap a place for all its dates.</p>'+setOn()+'</div>'+
   (rows.length?'<div class="rows">'+good.slice(0,10).map(row).join('')+'</div>'+
    (good.length>10?'<details class="more"><summary>More places that fit '+MONL[m]+' ('+(good.length-10)+')</summary><div class="rows in">'+good.slice(10).map(row).join('')+'</div></details>':'')+
    (rest.length?'<details class="more"><summary>Crowded or out of season in '+MONL[m]+' ('+rest.length+')</summary><div class="rows in">'+rest.map(row).join('')+'</div></details>':'')
@@ -792,32 +815,34 @@ $('start').addEventListener('change',e=>{S.start=e.target.value;save();render()}
 const q=$('q');
 q.addEventListener('focus',()=>{typed='';act=-1;openList();try{q.select()}catch(e){}});
 q.addEventListener('input',()=>{typed=q.value;act=-1;openList();
- // pick at once when only one place fits what was typed (3+ letters), or the name is typed in full
- const t=typed.trim().toLowerCase(),m=matches();
- if(t.length>=3&&(m.length===1||(m[0]&&m[0].name.toLowerCase()===t)))choose(m[0].id);
+ const t=typed.trim().toLowerCase(),m=matches();if(t.length<3||!m.length)return;
+ // a full name or city typed: pick it and close the list. Only one place fits: show its dates and keep typing.
+ const exact=m.find(x=>x.p.name.toLowerCase()===t||(x.city&&x.city.toLowerCase()===t));
+ if(exact)choose(exact);
+ else if(m.length===1&&(S.place!==m[0].p.id||S.label!==m[0].city)){setPlace(m[0],m[0].city);render()}
 });
 q.addEventListener('keydown',e=>{
  const m=matches();
  if(e.key==='ArrowDown'){e.preventDefault();if(!listOpen)openList();act=Math.min(m.length-1,act+1);renderList()}
  else if(e.key==='ArrowUp'){e.preventDefault();act=Math.max(0,act-1);renderList()}
- else if(e.key==='Enter'){e.preventDefault();const p=m[act>=0?act:0];if(p&&typed.trim()||act>=0)choose(p.id);else closeList()}
+ else if(e.key==='Enter'){e.preventDefault();const p=m[act>=0?act:0];if(p&&(typed.trim()||act>=0))choose(p);else closeList()}
  else if(e.key==='Escape'){closeList();q.blur()}
 });
 $('qBtn').addEventListener('click',()=>{if(listOpen)closeList();else{typed='';act=-1;openList()}});
 $('plist').addEventListener('mousedown',e=>e.preventDefault());
-$('plist').addEventListener('click',e=>{const li=e.target.closest('li[data-p]');if(li)choose(li.dataset.p)});
+$('plist').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li)choose(matches()[Number(li.dataset.i)])});
 document.addEventListener('pointerdown',e=>{if(listOpen&&!e.target.closest('.combo'))closeList()});
 $('months').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.month=Number(b.dataset.m);save();render()}});
 $('days').addEventListener('input',e=>{const n=Math.round(+e.target.value);if(n>=2&&n<=30){S.days=n;save();render()}});
 $('days').addEventListener('blur',()=>{$('days').value=curDays()});
 $('results').addEventListener('click',e=>{
- const r=e.target.closest('[data-p]');if(r){S.focus=S.mode==='when'?{id:r.dataset.p,m:S.month}:null;S.mode='where';S.place=r.dataset.p;save();render();if(!(S.focus&&goTo('#results .win.mine')))scrollTo({top:0,behavior:'smooth'});return}
+ const r=e.target.closest('[data-p]');if(r){S.focus=S.mode==='when'?{id:r.dataset.p,m:S.month}:null;S.mode='where';S.place=r.dataset.p;S.label='';save();render();if(!(S.focus&&goTo('#results .win.mine')))scrollTo({top:0,behavior:'smooth'});return}
  const w=e.target.closest('[data-when]');if(w){S.mode='when';S.month=Number(w.dataset.when);save();render();scrollTo({top:0,behavior:'smooth'});return}
  const k=e.target.closest('[data-pick]');if(k)setPick(Number(k.dataset.pick))
 });
 for(const k of ['hideAvoid','lieu','afterWork','ignoreSG'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;save();render()});
 
-function start(){if(!DATA.years[S.year])S.year=YEARS[0];if(S.place&&!byId[S.place])S.place='';if(S.len&&!LENS[S.len])S.days=null;setYear(S.year);renderYear();render()}
+function start(){if(!DATA.years[S.year])S.year=YEARS[0];if(S.place&&!byId[S.place])S.place='';if(!S.place)S.label='';if(S.len&&!LENS[S.len])S.days=null;setYear(S.year);renderYear();render()}
 start();
 }
 </script>
