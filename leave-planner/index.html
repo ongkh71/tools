@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>Leave planner 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;
+--bg:light-dark(#fbf9f6,#08131c);--ink:light-dark(#1e2b35,#e8f0f5);--mute:light-dark(#5b6b77,#9db0bd);
+--sea:light-dark(#0a5c8a,#0b4366);--sea2:light-dark(#eef6fa,#0f2433);--line:light-dark(#e2e9ee,#1f3444);
+--head:light-dark(#dcedf8,#0b4366);--headink:light-dark(#12344c,#ffffff);--headmute:light-dark(#46667c,#d9ecf7);--headline:light-dark(rgba(18,52,76,.22),rgba(255,255,255,.4));--headtint:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.14));
+--selbg:light-dark(#2a7bb0,#ffffff);--selink:light-dark(#ffffff,#0a5c8a);--selsmall:light-dark(#dcedf8,#566876);
+--leave:light-dark(#ffc9b9,#ff5a3c);--leaveink:light-dark(#6e2414,#ffffff);--leavemute:light-dark(#8a3a28,#ffe0d9);
+--holink:light-dark(#0b3f5f,#ffffff);--holmute:light-dark(#2f6a8f,#d9ecf7);
+--card:light-dark(#ffffff,#0e1c27);--coral:light-dark(#e2604a,#ff7a5e);--coralbg:light-dark(#fde9e3,#3a1a14);
+--amber:light-dark(#8a5a00,#ffc65c);--amberbg:light-dark(#fff2d6,#33270c);
+--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fde4e2,#3a1513);
+--ok:light-dark(#0a5c8a,#7fc8ef);--okbg:light-dark(#e3f1f8,#10283a);
+--wk:light-dark(#eceff3,#1a2a36);--hol:light-dark(#bfe0f3,#2f8fc9)}
+html,:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:only light !important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:900px;margin:0 auto}
+header.top{background:var(--head);color:var(--headink);padding-top:clamp(20px,4vw,36px);padding-bottom:20px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800}
+header p{margin:0 0 16px;color:var(--headmute)}
+.mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--headtint);padding:5px;border-radius:14px;max-width:540px}
+.datebox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:2px}
+.datebox label{font-weight:700;color:var(--headink);margin-right:4px}
+.datebox input{font:inherit;font-size:18px;font-weight:700;padding:8px 12px;border-radius:12px;border:1px solid var(--headline);min-height:46px;background:#fff;color:#10202c}
+.mode button{font:inherit;font-weight:700;font-size:16px;min-height:46px;border:0;border-radius:10px;background:transparent;color:var(--headink);cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--selbg);color:var(--selink)}
+.ask{background:var(--head);padding-bottom:22px}
+.searchbox{position:relative;margin-top:2px}
+.searchbox input{width:100%;font:inherit;font-size:18px;padding:14px 16px;border-radius:14px;border:1px solid var(--headline);min-height:54px;background:#fff;color:#10202c}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font:inherit;font-size:15px;font-weight:600;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--headline);background:transparent;color:var(--headink);cursor:pointer;line-height:1.2;text-align:left}
+.chip small{display:block;font-weight:500;font-size:12px;color:var(--headmute)}
+.chip[aria-pressed=true]{background:var(--selbg);color:var(--selink);border-color:var(--selbg)}.chip[aria-pressed=true] small{color:var(--selsmall)}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:8px;margin-top:2px}
+.months .chip{border-radius:12px;padding:8px 12px}
+.lens{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.lens[hidden]{display:none}
+.lens .l{font-weight:700;color:var(--headink);margin-right:4px}
+.lens input{width:96px;font:inherit;font-size:18px;font-weight:700;padding:8px 12px;border-radius:12px;border:1px solid var(--headline);min-height:46px;background:#fff;color:#10202c}
+.lens .hint{font-size:14px;color:var(--headmute)}
+.ask .tog{color:var(--headink);margin-top:10px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{padding-top:20px;padding-bottom:36px}
+.rhead h2{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0}
+.rhead p{margin:6px 0 0;color:var(--mute)}
+.win{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;background:var(--card)}
+.win.top1{border:2px solid var(--coral)}.win.mine{border:2px solid var(--sea);scroll-margin-top:12px}.win.mine .badge{background:var(--sea)}
+.badge{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--coral);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.wtop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+.wtop h3{margin:0;font-size:19px;line-height:1.25}
+.wtop p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.lv{text-align:center;background:var(--coralbg);border-radius:12px;padding:6px 10px;min-width:70px}
+.lv b{display:block;font-size:28px;line-height:1;color:var(--coral)}
+.lv small{font-size:12px;color:var(--mute)}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:4px;margin:12px 0 6px}
+.d{border-radius:8px;text-align:center;padding:4px 0;font-size:13px;line-height:1.15;background:var(--sea2)}
+.d i{display:block;font-style:normal;font-size:11px;color:var(--mute)}
+.d.w{background:var(--wk)}
+.d.h{background:var(--hol);color:var(--holink)}.d.h i{color:var(--holmute)}
+.d.l{background:var(--leave);color:var(--leaveink)}.d.l i{color:var(--leavemute)}
+.d.a{background:var(--coralbg);color:var(--coral);outline:2px dashed var(--coral);outline-offset:-2px}
+.win[data-pick]{cursor:pointer}.win.sel{box-shadow:0 0 0 3px var(--hol)}
+.pk{all:unset;cursor:pointer}.pk:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
+.calin .cal{border:0;padding:0;background:none}
+.cal .ct{display:block;font-size:17px;line-height:1.25}
+.cal h4{margin:0 0 6px;font-size:15px}
+.cal .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:12px}
+.cal .g span{text-align:center;font-size:14px;padding:6px 0;border-radius:8px}
+.cal .g .hd{font-size:11px;font-weight:700;color:var(--mute);padding:0}
+.cal .g .o{color:var(--mute)}
+@media(min-width:760px){.res{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0 20px;align-items:start}.calside{position:sticky;top:12px}.calin{display:none}}
+@media(max-width:759px){.calside{display:none}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:10px 0 0}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--k)}
+.small{font-size:14px;color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--okbg);color:var(--ok)}
+.tag.caution{background:var(--amberbg);color:var(--amber)}
+.tag.avoid{background:var(--redbg);color:var(--red)}
+.tag.info{background:var(--sea2);color:var(--mute)}
+.unc{border:1px dashed currentColor;font-weight:600;font-size:12px;padding:1px 7px;border-radius:999px;margin-left:4px;white-space:nowrap}
+.link{font:inherit;font-weight:600;font-size:14px;background:none;border:0;padding:6px 0;min-height:36px;color:var(--ok);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.empty{padding:24px;text-align:center;border:1px dashed var(--line);border-radius:16px;color:var(--mute);margin-top:12px}
+.rows{display:grid;gap:8px;margin-top:12px}
+.row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer}
+.row:hover{border-color:var(--ok)}
+.row:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.row b{font-size:17px}
+.row .when{color:var(--mute);font-size:14px}
+.row .lv{grid-row:1/4;grid-column:2;padding:4px 8px;min-width:60px}.row .lv b{font-size:22px}
+.row .tags{margin-top:2px}
+.panel{background:var(--sea2);border-radius:14px;padding:14px 16px;margin-top:12px}
+.panel p{margin:0 0 6px}.panel p:last-child{margin:0}
+.season{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+details.more{margin-top:18px;border-top:1px solid var(--line)}
+details.more summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700;font-size:17px}
+details.more .in{padding-bottom:12px}
+.tog{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--coral);flex:none}
+.ev{list-style:none;margin:0;padding:0}
+.ev li{display:grid;grid-template-columns:8em minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.ev li b{font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute)}
+footer{color:var(--mute);font-size:14px;padding-bottom:32px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.ev li{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <h1>Leave planner 2027</h1>
+    <p>Find the 2027 dates that need the fewest leave days from Singapore.</p>
+    <div class="mode" role="group" aria-label="Start with">
+      <button id="mWhere" aria-pressed="true">Where to?</button>
+      <button id="mWhen" aria-pressed="false">When?</button>
+      <button id="mDates" aria-pressed="false">My dates</button>
+    </div>
+  </div>
+</header>
+<section class="ask band" aria-label="Your trip">
+  <div class="wrap">
+    <div id="whereBox">
+      <div class="searchbox"><input id="q" type="search" placeholder="Type a place, e.g. Japan, Bali, Xinjiang" aria-label="Where to?" autocomplete="off"></div>
+      <div class="chips" id="places"></div>
+    </div>
+    <div id="datesBox" hidden>
+      <div class="datebox"><label for="start">First day</label><input id="start" type="date" min="2027-01-01" max="2027-12-31"></div>
+    </div>
+    <div id="whenBox" hidden>
+      <div class="months" id="months"></div>
+    </div>
+    <div class="lens" id="lens" role="group" aria-label="How long?"></div>
+    <label class="tog"><input type="checkbox" id="ignoreSG"> I’m not working: ignore Singapore public holidays and just avoid holidays where I’m going</label>
+  </div>
+</section>
+
+<main class="band"><div class="wrap">
+  <section id="results" aria-live="polite"></section>
+
+  <details class="more">
+    <summary>Leave settings</summary>
+    <div class="in">
+      <label class="tog"><input type="checkbox" id="hideAvoid"> Skip crowded dates (Chinese New Year, Golden Week and the like)</label>
+      <label class="tog"><input type="checkbox" id="lieu"> My employer gives a day off in lieu for Saturday holidays</label>
+      <p class="small">Chinese New Year (6 Feb), Labour Day (1 May) and Christmas (25 Dec) fall on a Saturday in 2027.</p>
+      <label class="tog"><input type="checkbox" id="afterWork"> I fly out after work on the first day</label>
+    </div>
+  </details>
+  <details class="more">
+    <summary>Singapore public holidays 2027</summary>
+    <div class="in">
+      <table class="stack"><thead><tr><th>Date</th><th>Day</th><th>Holiday</th><th>For leave</th></tr></thead><tbody id="holBody"></tbody></table>
+      <p class="small">Source: MOM, Public Holidays for 2027. School holidays: 13 to 21 Mar, 29 May to 27 Jun, 4 to 12 Sep and 20 Nov to 31 Dec (MOE), when flights carry more families.</p>
+    </div>
+  </details>
+  <details class="more">
+    <summary>How the dates are worked out, and sources</summary>
+    <div class="in">
+      <p>A trip runs from the day you fly out to the day you fly home. Leave days are the weekdays in it that are not Singapore public holidays. The planner tries every start date in 2027 for each length in the range you pick and puts the fewest leave days first. Dates to avoid go last, the longer trip comes first when two tie, picks stay at least 10 days apart, and dates less than four weeks away are skipped.</p>
+      <p>Each pick is checked against that place's holidays and busy periods, and China's big holidays for trips within Asia. For places in China, only dates in that place's best season are shown when there are any. Dates marked unconfirmed were not published when this was checked.</p>
+      <p class="small">Sources: MOM, MOE, China State Council notice of 5 Nov 2026, Indonesia Cabinet Secretariat, Malay Mail, Time Out Bangkok, Vietnam Briefing, Cambodianess, HK Labour Department, Korea JoongAng Daily, Nippon.com, Sapporo tourism events, Melbourne Park, 1News. Best seasons for places in China: Travel China Guide, China Highlights and China for Travelers; they are guides, not guarantees. Flight times from Singapore: Flightsfrom.com route pages. Checked 17 December 2026.</p>
+    </div>
+  </details>
+</div></main>
+<footer class="band"><div class="wrap">Holiday dates come from Singapore’s MOM and China’s State Council; full sources are under “How the dates are worked out”. Always check holidays and flights before you book.</div></footer>
+
+<script>
+{
+const Y=2027, MS=86400000;
+const D=(m,d)=>Date.UTC(Y,m-1,d);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- data: edit these lists to extend the planner ---------- */
+const DATA={
+ holidays:[
+  ['01-01','New Year\u2019s Day','3-day weekend'],
+  ['02-06','Chinese New Year','Saturday, no replacement',1],
+  ['02-08','Chinese New Year (2nd day, moved from Sun 7 Feb)','3-day weekend'],
+  ['03-10','Hari Raya Puasa','Midweek'],
+  ['03-26','Good Friday','3-day weekend'],
+  ['05-01','Labour Day','Saturday, no replacement',1],
+  ['05-17','Hari Raya Haji','3-day weekend'],
+  ['05-20','Vesak Day','Same week as Hari Raya Haji, the best week of 2027'],
+  ['08-09','National Day','3-day weekend'],
+  ['10-28','Deepavali','Take Fri 29 Oct for 4 days'],
+  ['12-25','Christmas Day','Saturday, no replacement',1]
+ ],
+ lengths:[
+  ['weekend','Long weekend','3 to 4 days',3,4],
+  ['week','About a week','7 to 9 days',7,9],
+  ['twoweeks','Two weeks','12 to 16 days',12,16]
+ ],
+ // code, name, places, flight, in Asia, suggested length
+ countries:[
+  ['MY','Malaysia','Kuala Lumpur, Penang and more','1h to 1h 30m',1,'weekend'],
+  ['ID','Indonesia','Bintan, Batam, Bali and more','Ferry about 1h to Bintan or Batam, 2h 40m to Bali',1,'weekend'],
+  ['TH','Thailand','Bangkok, Phuket and more','1h 35m to 2h 25m',1,'weekend'],
+  ['VN','Vietnam','Ho Chi Minh City, Da Nang, Hanoi and more','2h to 3h 20m',1,'week'],
+  ['KH','Cambodia','Siem Reap and Angkor, Phnom Penh','About 2h',1,'weekend'],
+  ['CN','China','Beijing, Shanghai, Chengdu, Yunnan, Guilin, Zhangjiajie, Harbin, Xinjiang, Inner Mongolia and more','About 4h to Kunming or Guangzhou, 5h to Chengdu or Shanghai, 6h to 6h 30m to Beijing; Harbin, Xinjiang and Inner Mongolia need a change',1,'week'],
+  ['HK','Hong Kong','Plus Macau','3h 50m',1,'weekend'],
+  ['TW','Taiwan','Taipei and around the island','4h 40m',1,'week'],
+  ['KR','South Korea','Seoul, Busan and more','6h 20m',1,'week'],
+  ['JP','Japan','Tokyo, Osaka, Kyoto, Hokkaido and more','6h 30m to 7h 30m',1,'week'],
+  ['AU','Australia','Perth, Melbourne, Sydney and more','5h to Perth, about 7h 40m to the east coast',0,'week'],
+  ['NZ','New Zealand','North and South Island','10h to Auckland',0,'twoweeks'],
+  ['EU','Europe','London, Paris, Switzerland and more','13h 30m to 14h',0,'twoweeks']
+ ],
+ // where (country code, ASIA for all Asian trips, SG), start, end, label, level (avoid|caution|info), confidence (h|m|l), unconfirmed
+ crowds:[
+  ['ASIA','02-05','02-13','China Spring Festival travel rush','avoid','h'],
+  ['ASIA','05-01','05-05','China Labour Day holiday crowds','caution','h'],
+  ['ASIA','10-01','10-07','China Golden Week crowds','caution','h'],
+  ['SG','03-13','03-21','Singapore school holidays, more families flying','info','h'],
+  ['SG','05-29','06-27','Singapore school holidays, more families flying','info','h'],
+  ['SG','09-04','09-12','Singapore school holidays, more families flying','info','h'],
+  ['SG','11-20','12-31','Singapore school holidays, more families flying','info','h'],
+  ['ID','03-07','03-07','Ogoh-ogoh parades in Bali on the eve of Nyepi','info','m'],
+  ['ID','03-08','03-08','Nyepi: Bali shuts down and its airport closes for 24 hours','avoid','h'],
+  ['ID','03-09','03-15','Lebaran holidays and collective leave','caution','h'],
+  ['ID','03-26','03-28','Good Friday and Easter, a holiday in Indonesia too','caution','h'],
+  ['ID','05-15','05-23','Long Indonesian break around Idul Adha and Vesak','caution','h'],
+  ['ID','07-01','08-31','Bali dry-season peak, prices high','caution','m'],
+  ['ID','08-07','08-09','Bintan and Batam ferries full over Singapore\u2019s National Day weekend','caution','h'],
+  ['ID','08-17','08-17','Independence Day','caution','h'],
+  ['MY','01-22','01-22','Thaipusam at Batu Caves and Penang','info','h'],
+  ['MY','02-06','02-08','Chinese New Year, many shops shut, Penang especially','caution','h'],
+  ['MY','03-10','03-14','Hari Raya Aidilfitri, KL empties and eateries close','caution','m',1],
+  ['MY','05-17','05-17','Hari Raya Haji in Malaysia too','caution','h'],
+  ['MY','08-07','08-09','Singapore National Day weekend, causeway and flights busy','info','h'],
+  ['MY','08-31','08-31','Malaysia National Day','caution','h'],
+  ['MY','09-16','09-16','Malaysia Day','caution','h'],
+  ['MY','10-28','10-28','Deepavali','caution','m'],
+  ['TH','01-01','02-28','High season, prices higher','info','h'],
+  ['TH','02-21','02-21','Buddhist holiday, no alcohol sales','info','m'],
+  ['TH','04-13','04-15','Songkran, the biggest domestic travel peak','caution','h'],
+  ['TH','05-01','05-04','Thai holiday break','caution','h'],
+  ['TH','05-20','05-20','Buddhist holiday, no alcohol sales','info','m'],
+  ['TH','07-18','07-19','Buddhist holidays, no alcohol sales','info','m'],
+  ['TH','12-01','12-31','High season, prices higher','info','h'],
+  ['VN','02-04','02-10','Tet break: shops, restaurants and transport disrupted','avoid','h'],
+  ['VN','04-16','04-18','Hung Kings holiday','caution','h'],
+  ['VN','04-30','05-03','Reunification Day break','caution','h'],
+  ['VN','09-02','09-05','National Day break','caution','h'],
+  ['VN','10-01','11-30','Flood season in central Vietnam (Da Nang, Hoi An)','caution','m'],
+  ['KH','04-14','04-16','Khmer New Year (exact dates not published)','caution','m',1],
+  ['KH','09-29','10-01','Pchum Ben','caution','m'],
+  ['KH','11-12','11-14','Water Festival','caution','m'],
+  ['CN','01-01','01-03','New Year holiday','caution','h'],
+  ['CN','02-05','02-13','Spring Festival: the biggest travel rush of the year, many places shut','avoid','h'],
+  ['CN','04-03','04-05','Qingming holiday','caution','h'],
+  ['CN','05-01','05-05','Labour Day holiday, domestic travel rush','avoid','h'],
+  ['CN','06-09','06-09','Dragon Boat Festival','caution','h'],
+  ['CN','09-15','09-15','Mid-Autumn Festival','caution','h'],
+  ['CN','10-01','10-07','National Day Golden Week, the second biggest rush','avoid','h'],
+  ['CN','01-05','02-25','Harbin Ice and Snow Festival season (dates vary each year)','info','m',1],
+  ['HK','02-06','02-09','Lunar New Year','avoid','h'],
+  ['HK','03-26','03-29','Easter holidays','caution','h'],
+  ['HK','04-05','04-05','Ching Ming','caution','h'],
+  ['HK','05-13','05-13','Buddha\u2019s Birthday','caution','h'],
+  ['HK','06-09','06-09','Tuen Ng','caution','h'],
+  ['HK','09-15','09-16','Mid-Autumn, with lantern displays','caution','h'],
+  ['TW','02-05','02-10','Lunar New Year break (exact days not confirmed)','caution','m',1],
+  ['TW','02-20','02-20','Lantern Festival','info','m'],
+  ['TW','04-03','04-06','Tomb Sweeping and Children\u2019s Day (exact days not confirmed)','caution','m',1],
+  ['TW','06-09','06-09','Dragon Boat Festival','caution','m'],
+  ['TW','09-15','09-15','Mid-Autumn Festival','caution','m'],
+  ['TW','10-10','10-10','National Day','caution','h'],
+  ['KR','02-06','02-09','Seollal','avoid','h'],
+  ['KR','04-01','04-10','Cherry blossom (forecast only)','info','m',1],
+  ['KR','09-11','09-13','Locals stretch Chuseok into a long break','caution','h'],
+  ['KR','09-14','09-16','Chuseok','avoid','h'],
+  ['KR','09-17','09-19','Locals stretch Chuseok into a long break','caution','h'],
+  ['JP','01-01','01-03','New Year holidays','avoid','h'],
+  ['JP','02-04','02-11','Sapporo Snow Festival in Hokkaido, book early','caution','h'],
+  ['JP','02-06','02-13','Otaru Snow Light Path in Hokkaido','info','h'],
+  ['JP','03-20','03-22','Japanese long weekend','caution','h'],
+  ['JP','03-25','04-08','Cherry blossom season (forecast only)','caution','m',1],
+  ['JP','04-29','05-05','Golden Week','avoid','h'],
+  ['JP','05-15','05-15','Kyoto Aoi Matsuri parade','info','h'],
+  ['JP','07-17','07-17','Kyoto Gion Matsuri parade','info','h'],
+  ['JP','07-24','07-24','Kyoto Gion Matsuri parade','info','h'],
+  ['JP','08-11','08-16','Obon and Mountain Day','avoid','h'],
+  ['JP','09-18','09-20','Japanese long weekend','caution','h'],
+  ['AU','01-11','01-31','Australian Open in Melbourne','info','h'],
+  ['AU','03-26','03-29','Easter','caution','h'],
+  ['AU','04-25','04-25','Anzac Day','caution','h'],
+  ['AU','11-02','11-02','Melbourne Cup','info','h'],
+  ['NZ','01-01','01-31','NZ summer holidays','caution','h'],
+  ['NZ','02-08','02-08','Waitangi Day (observed)','caution','h'],
+  ['NZ','03-26','03-29','Easter','caution','h'],
+  ['NZ','04-26','04-26','Anzac Day (observed)','caution','h'],
+  ['NZ','06-07','06-07','King\u2019s Birthday','caution','h'],
+  ['NZ','06-25','06-25','Matariki','caution','h'],
+  ['NZ','10-23','10-25','Labour Day long weekend','caution','h'],
+  ['NZ','12-20','12-31','Christmas and summer holidays','caution','h'],
+  ['EU','03-26','03-29','Easter in much of Europe','caution','h'],
+  ['EU','05-17','05-17','Whit Monday, a holiday in much of Europe','caution','h'],
+  ['EU','07-01','08-31','Summer peak; many Paris shops close in August','avoid','h'],
+  ['EU','10-25','10-29','Possible UK school half-term','info','l',1],
+  ['EU','11-20','12-24','Christmas markets','info','h']
+ ],
+// China regions: id, name, area, best months (1-12), flight from Singapore, suggested length, note
+ cn:[
+  ['beijing','Beijing','North',[4,5,9,10],'About 6h to 6h 30m direct','week','Great Wall and the Forbidden City. Cold winters, hot summers.'],
+  ['harbin','Harbin','North',[12,1,2],'No direct flight; change on the way','week','Ice and Snow World usually runs from early January to late February. Very cold, often below minus 20. July to September is the mild summer option.'],
+  ['innermongolia','Inner Mongolia','North',[6,7,8],'No direct flight; change on the way, often in Beijing','week','Grasslands such as Hulunbuir are green with wildflowers from June to August; autumn colours start in September.'],
+  ['qingdao','Qingdao','North',[6,7,8,9],'About 6h direct (Scoot)','weekend','Beaches in summer, and a beer festival usually held in August.'],
+  ['shanghai','Shanghai','East',[3,4,5,10,11],'About 5h to 6h direct','weekend','City, plus water towns like Zhujiajiao. Rainy season mid-June to early July.'],
+  ['hangzhou','Hangzhou and Suzhou','East',[3,4,5,9,10,11],'About 5h 15m to 5h 35m direct to Hangzhou; Suzhou by train from Shanghai','week','West Lake and the Suzhou gardens; spring is peak season.'],
+  ['huangshan','Huangshan (Yellow Mountain)','East',[4,5,9,10,11],'Fly to Hangzhou or Shanghai, then train','week','Sunrise and sea-of-clouds views; pairs well with Hangzhou.'],
+  ['xiamen','Xiamen','East',[3,4,10,11,12],'About 4h direct','weekend','Gulangyu island and the Fujian tulou. Typhoons possible July to September.'],
+  ['guangzhou','Guangzhou and Shenzhen','South',[10,11,12,1,2,3],'About 4h to 4h 30m direct','weekend','Food, shopping and day trips to Hong Kong or Macau. Hot and wet from May to September.'],
+  ['guilin','Guilin and Yangshuo','South',[3,4,5,9,10,11],'No direct flight; often a change in Guangzhou','week','Li River cruise and karst peaks; autumn is the clearest.'],
+  ['hainan','Hainan (Sanya)','South',[11,12,1,2,3,4],'About 3h to 3h 45m direct to Sanya or Haikou','weekend','Beach resorts; best in the dry season, typhoons possible in summer.'],
+  ['xian','Xi\u2019an','Central and west',[4,5,9,10],'About 5h 25m direct','week','Terracotta Army and the old city walls.'],
+  ['chengdu','Chengdu and Jiuzhaigou','Central and west',[3,4,5,9,10,11],'About 4h 35m to 5h direct to Chengdu','week','Pandas and Sichuan food all year; Jiuzhaigou is at its best in October.'],
+  ['chongqing','Chongqing','Central and west',[3,4,5,10,11],'About 5h direct','weekend','Night views and hotpot; summers are very hot.'],
+  ['zhangjiajie','Zhangjiajie','Central and west',[4,5,9,10,11],'Change on the way; Changsha is the nearest big airport','week','The Avatar mountains and glass bridge; misty in spring, clearest in autumn.'],
+  ['yunnan','Yunnan (Kunming, Dali, Lijiang)','Central and west',[10,11,12,1,2,3,4,5],'About 4h direct to Kunming; Lijiang has a direct flight too','week','Mild most of the year and drier from November to April; rainy June to August. December and January are busy.'],
+  ['tibet','Tibet (Lhasa)','Central and west',[5,6,7,8,9,10],'No direct flight; change on the way, often in Chengdu','twoweeks','Foreign visitors need a Tibet Travel Permit arranged by a tour agency; check the permit rules before you plan. High altitude.'],
+  ['xinjiang','Xinjiang','Central and west',[6,7,8,9,10],'No direct flight; change on the way','twoweeks','The north (Urumqi, Kanas, Yili) is best June to early October; the south (Kashgar) suits April, May, September and October better. Distances are huge, so two weeks suits it better than one.']
+ ],
+ // short seasonal notes per country, where places within it differ
+ notes:{
+  ID:['Bali shuts completely for Nyepi on Mon 8 Mar, airport included. Bintan and Batam are not affected.'],
+  TH:['High season is December to February. Loy Krathong is in November; the 2027 date was not confirmed.'],
+  VN:['The north is cooler and best in autumn; central Vietnam (Da Nang, Hoi An) floods in October and November.','Da Nang\u2019s fireworks festival usually runs June to July; 2027 dates not confirmed.'],
+  KH:['Angkor sunrise crowds peak at Chinese New Year.'],
+  KR:['Autumn colours in late October are popular.'],
+  JP:['Hokkaido has snow festivals in early February and skiing into March; elsewhere, plum blossom comes in early March and cherry blossom from late March.','Direct flights to Hokkaido are seasonal; at other times you change in Tokyo or Taipei.'],
+  AU:['Seasons are reversed: May is autumn, October is spring. Local school holidays were not checked.'],
+  NZ:['Seasons are reversed. Ski season runs June to October.'],
+  EU:['Summer is the peak and the most expensive; May and October are quieter.']
+ }
+};
+
+/* ---------------------------------------------------------------- */
+
+const md=s=>{const[m,d]=s.split('-').map(Number);return D(m,d)};
+const HOL=DATA.holidays.map(([d,n,e,sat])=>({t:md(d),name:n,effect:e,sat:!!sat}));
+const holAt=new Map(HOL.map(h=>[h.t,h]));
+const CROWDS=DATA.crowds.map(([w,s,e,label,lvl,conf,unc])=>({w,s:md(s),e:md(e),label,lvl,conf,unc:!!unc}));
+const LENS=Object.fromEntries(DATA.lengths.map(([k,n,r,a,b])=>[k,{k,n,r,a,b}]));
+const TILE={ID:'1h to 2h 40m',AU:'5h to 7h 50m',KH:'About 2h',CN:'3h to 6h 30m',VN:'2h to 3h 20m',TH:'1h 35m to 2h 25m',MY:'1h to 1h 30m',JP:'6h 30m to 7h 30m',EU:'13h 30m to 14h',NZ:'10h'};
+// one list of places: countries, then places in China
+const P=[];
+for(const [cc,name,places,flight,asia,len] of DATA.countries)P.push({id:cc.toLowerCase(),cc,name:cc==='CN'?'China (anywhere)':name,places,flight,asia:!!asia,len,short:TILE[cc]||flight});
+for(const [id,name,area,months,flight,len,note] of DATA.cn)P.push({id:'cn-'+id,cc:'CN',name,area,months,flight,asia:true,len,note,places:'China, '+area,short:'China'});
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const END=D(12,31);
+const now=new Date();
+const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+const EARLY=Math.max(D(1,15),today+28*MS);
+
+const fmt=t=>{const d=new Date(t);return DOW[d.getUTCDay()]+' '+d.getUTCDate()+' '+MON[d.getUTCMonth()]};
+const fmtRange=(s,e)=>{const a=new Date(s),b=new Date(e);return DOW[a.getUTCDay()]+' '+a.getUTCDate()+(a.getUTCMonth()===b.getUTCMonth()?'':' '+MON[a.getUTCMonth()])+' to '+DOW[b.getUTCDay()]+' '+b.getUTCDate()+' '+MON[b.getUTCMonth()]};
+const RANK={info:0,caution:1,avoid:2};
+const LVL={caution:'Busier',avoid:'Avoid'};
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+const MS2=m=>m.map(x=>MON[x-1]).join(', ');
+const crowdsFor=p=>CROWDS.filter(x=>x.w===p.cc||x.w==='SG'||(x.w==='ASIA'&&p.asia&&p.cc!=='CN'));
+
+function windows(p,L,o){
+ const cs=crowdsFor(p),all=[];
+ for(let len=L.a;len<=L.b;len++)for(let s=EARLY;s+(len-1)*MS<=END;s+=MS){
+  if(o.month>=0&&new Date(s).getUTCMonth()!==o.month)continue;
+  const e=s+(len-1)*MS,days=[];let leave=0,sat=0;
+  for(let i=0;i<len;i++){
+   const t=s+i*MS,dw=new Date(t).getUTCDay(),h=o.ignoreSG?null:holAt.get(t);
+   let k=dw===0||dw===6?'w':'f';
+   if(h){k='h';if(h.sat)sat++}else if(k==='f'){k='l';leave++}
+   days.push({t,k,h});
+  }
+  if(o.afterWork&&days[0].k==='l'){days[0].k='a';leave--}
+  if(o.lieu&&sat){let n=Math.min(sat,leave);for(const d of days){if(!n)break;if(d.k==='l'){d.k='i';n--;leave--}}}
+  const hit=cs.filter(x=>x.s<=e&&x.e>=s);
+  const off=p.months?!p.months.includes(new Date(s).getUTCMonth()+1)&&!p.months.includes(new Date(e).getUTCMonth()+1):false;
+  all.push({s,e,len,leave,days,hit,off,lvl:hit.reduce((m,x)=>Math.max(m,RANK[x.lvl]),0)});
+ }
+ let r=all;
+ if(o.hideAvoid)r=r.filter(w=>w.lvl<2);
+ if(p.months&&!o.keepOff&&r.some(w=>!w.off))r=r.filter(w=>!w.off);
+ r.sort((a,b)=>(a.lvl>1)-(b.lvl>1)||(a.off?1:0)-(b.off?1:0)||(o.ignoreSG?a.lvl-b.lvl:a.leave-b.leave)||a.lvl-b.lvl||b.len-a.len||a.s-b.s);
+ const keep=[];
+ for(const w of r){if(keep.every(k=>Math.abs(k.s-w.s)>=10*MS&&Math.abs(k.e-w.e)>=10*MS))keep.push(w);if(keep.length>=o.n)break}
+ return keep;
+}
+
+function tags(w,p,brief){
+ const bad=w.hit.filter(x=>x.lvl!=='info').sort((a,b)=>RANK[b.lvl]-RANK[a.lvl]);
+ const info=brief?[]:w.hit.filter(x=>x.lvl==='info');
+ const u=x=>x.unc?'<span class="unc">unconfirmed</span>':'';
+ const season=p.months?(w.off?'<span class="tag caution">Outside the best season</span>':'<span class="tag">Good season</span>'):'';
+ const list=brief?bad.slice(0,1):bad;
+ return '<div class="tags">'+season+(bad.length?'':'<span class="tag">Clear: no local holiday or peak</span>')+
+  list.map(x=>'<span class="tag '+x.lvl+'">'+LVL[x.lvl]+': '+esc(x.label)+u(x)+'</span>').join('')+
+  (brief&&bad.length>1?'<span class="tag info">+'+(bad.length-1)+' more</span>':'')+
+  info.map(x=>'<span class="tag info">'+esc(x.label)+u(x)+'</span>').join('')+'</div>';
+}
+
+/* ---------- state ---------- */
+let S={mode:'where',place:'',q:'',month:4,start:'',len:null,focus:null,hideAvoid:false,lieu:false,afterWork:false,ignoreSG:false};
+try{const s=JSON.parse(localStorage.getItem('lp2027c')||'null');if(s)S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem('lp2027c',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const opts=(n,extra)=>({month:-1,hideAvoid:S.hideAvoid,ignoreSG:S.ignoreSG,lieu:S.lieu,afterWork:S.afterWork,n,...extra});
+const DEF={weekend:4,week:8,twoweeks:14};
+const curDays=()=>{const d=Math.round(S.days);return d>=2&&d<=30?d:S.mode==='where'&&byId[S.place]?DEF[byId[S.place].len]||7:7};
+const curL=()=>{const n=curDays();return {a:n,b:n,n:pl(n,'day')}};
+
+/* ---------- static bits ---------- */
+const holsIn=m=>{const g=new Map();for(const h of HOL.filter(h=>new Date(h.t).getUTCMonth()===m)){const n=h.name.replace(/ \(.*\)/,'');g.set(n,(g.get(n)??true)&&h.sat)}return [...g].map(([n,s])=>n+(s?' (Sat)':''))};
+$('months').innerHTML=MON.map((m,i)=>{const h=holsIn(i);return '<button class="chip" data-m="'+i+'">'+MONL[i]+'<small>'+(h.length?esc(h.join(', ')):'No public holiday')+'</small></button>'}).join('');
+$('lens').innerHTML='<label class="l" for="days">How many days?</label><input id="days" type="number" min="2" max="30" inputmode="numeric"><span class="hint">2 to 30, counting the days you fly</span>';
+$('holBody').innerHTML=HOL.map(h=>{const d=new Date(h.t);return '<tr><td>'+d.getUTCDate()+' '+MON[d.getUTCMonth()]+'</td><td>'+DOW[d.getUTCDay()]+'</td><td>'+esc(h.name)+'</td><td>'+esc(h.effect)+'</td></tr>'}).join('');
+
+function matches(){
+ const q=S.q.trim().toLowerCase();
+ if(!q)return P.filter(p=>!p.area).concat(P.filter(p=>['cn-chengdu','cn-xinjiang','cn-harbin','cn-yunnan'].includes(p.id)));
+ const sc=p=>{const n=p.name.toLowerCase();return n.startsWith(q)?0:n.includes(q)?1:(p.places||'').toLowerCase().includes(q)?2:9};
+ return P.filter(p=>sc(p)<9).sort((a,b)=>sc(a)-sc(b));
+}
+const best=()=>{const q=S.q.trim().toLowerCase(),m=matches();return q.length>=3&&m[0]&&m[0].name.toLowerCase().startsWith(q)?m[0]:null};
+function renderPlaces(){
+ const m=matches();
+ $('places').innerHTML=m.length?m.map(p=>'<button class="chip" data-p="'+p.id+'" aria-pressed="'+(p.id===S.place)+'">'+esc(p.name)+'</button>').join('')+(S.q.trim()?'':'<button class="chip" data-more="1">More places in China</button>')
+  :'<span style="color:var(--headmute)">No match yet. Try a country, such as China, Japan or Vietnam.</span>';
+}
+
+function sync(){
+ $('mWhere').setAttribute('aria-pressed',S.mode==='where');$('mWhen').setAttribute('aria-pressed',S.mode==='when');
+ $('whereBox').hidden=S.mode!=='where';$('whenBox').hidden=S.mode!=='when';
+ $('mDates').setAttribute('aria-pressed',S.mode==='dates');$('datesBox').hidden=S.mode!=='dates';
+ if(document.activeElement!==$('start'))$('start').value=S.start||'';
+ $('q').value=S.q;renderPlaces();
+ for(const b of $('months').querySelectorAll('button'))b.setAttribute('aria-pressed',Number(b.dataset.m)===S.month);
+ $('lens').hidden=S.mode==='where'&&!byId[S.place];
+ if(document.activeElement!==$('days'))$('days').value=curDays();
+ $('hideAvoid').checked=S.hideAvoid;$('lieu').checked=S.lieu;$('afterWork').checked=S.afterWork;$('ignoreSG').checked=S.ignoreSG;
+}
+
+let pick=0,pickKey='',curWs=[];
+function calHTML(w){
+ const dm=new Map(w.days.map(d=>[d.t,d]));
+ let out='<div class="cal"><b class="ct">'+fmtRange(w.s,w.e)+'</b><p class="small" style="margin:0 0 10px">'+pl(w.len,'day')+(S.ignoreSG?'':', '+pl(w.leave,'leave day'))+'</p>';
+ const a=new Date(w.s).getUTCMonth(),b=new Date(w.e).getUTCMonth();
+ for(let m=a;m<=b;m++){
+  const off=(new Date(D(m+1,1)).getUTCDay()+6)%7,n=new Date(Date.UTC(Y,m+1,0)).getUTCDate();
+  out+='<h4>'+MONL[m]+' '+Y+'</h4><div class="g">'+['M','T','W','T','F','S','S'].map(x=>'<span class="hd">'+x+'</span>').join('')+'<span></span>'.repeat(off);
+  for(let d=1;d<=n;d++){const x=dm.get(D(m+1,d));const k=x?(S.ignoreSG&&x.k==='l'?'f':x.k==='i'||x.k==='a'?'a':x.k):'';out+='<span class="'+(x?'d '+k:'o')+'"'+(x&&x.h?' title="'+esc(x.h.name)+'"':'')+'>'+d+'</span>'}
+  out+='</div>';
+ }
+ return out+legend()+'</div>';
+}
+function setPick(i){
+ pick=i;
+ document.querySelectorAll('#results .win[data-pick]').forEach((el,j)=>{el.classList.toggle('sel',j===i);el.querySelector('.pk').setAttribute('aria-pressed',j===i);el.querySelector('.calin').innerHTML=j===i?calHTML(curWs[j]):''});
+ const a=document.querySelector('#results .calside');if(a)a.innerHTML=calHTML(curWs[i]);
+}
+function windowCard(w,i,p,withWhen){
+ const lv=w.days.filter(d=>d.k==='l').map(d=>fmt(d.t));
+ const hs=[...new Set(w.days.filter(d=>d.h).map(d=>d.h.name.replace(/ \(.*\)/,'')))];
+ return '<article class="win'+(w.badge?' top1':'')+(w.mine?' mine':'')+(i===pick?' sel':'')+'" data-pick="'+i+'">'+(w.badge?'<span class="badge">'+esc(w.badge)+'</span>':'')+
+  '<div class="wtop"><div><h3><button class="pk" aria-pressed="'+(i===pick)+'">'+fmtRange(w.s,w.e)+'</button></h3><p>'+pl(w.len,'day')+' away'+(hs.length?', using '+esc(hs.join(' and ')):', weekends only')+'</p></div>'+
+  '<span class="lv"><b>'+(S.ignoreSG?w.len:w.leave)+'</b><small>'+(S.ignoreSG?'days':'leave '+(w.leave===1?'day':'days'))+'</small></span></div>'+
+  '<div class="calin">'+(i===pick?calHTML(w):'')+'</div>'+
+  (S.ignoreSG?'':'<p class="small" style="margin:0">'+(lv.length?'Take leave: '+esc(lv.join(', ')):'No leave needed')+
+  (w.days.some(d=>d.k==='a')?'. First day free, you fly after work':'')+(w.days.some(d=>d.k==='i')?'. Day in lieu used for a Saturday holiday':'')+'.</p>')+
+  tags(w,p,false)+(withWhen?'<button class="link" data-when="'+new Date(w.s).getUTCMonth()+'">Other places for '+MONL[new Date(w.s).getUTCMonth()]+'</button>':'')+'</article>';
+}
+const legend=()=>'<div class="legend">'+(S.ignoreSG?'':'<span style="--k:var(--leave)">Leave</span><span style="--k:var(--hol)">Public holiday</span>')+'<span style="--k:var(--wk)">Weekend</span>'+(S.lieu||S.afterWork?'<span style="--k:var(--coralbg)">No leave needed</span>':'')+'</div>';
+
+function renderWhere(){
+ const p=byId[S.place];
+ if(!p){$('results').innerHTML='<div class="empty">Type or tap a place above to see its best dates.</div>';return}
+ const L=curL();
+ let ws=windows(p,L,opts(4));
+ const fm=S.focus&&S.focus.id===S.place?S.focus.m:-1;
+ const fw=fm>=0?windows(p,L,opts(1,{month:fm,keepOff:true}))[0]:null;
+ if(fw){ws=[fw,...windows(p,L,opts(6)).filter(w=>Math.abs(w.s-fw.s)>=10*MS&&Math.abs(w.e-fw.e)>=10*MS)].slice(0,5);fw.badge='Your '+MONL[fm]+' dates';fw.mine=true;if(ws[1])ws[1].badge='Best pick'}else if(ws[0])ws[0].badge='Best pick';
+ const first=ws[0];ws.sort((a,b)=>a.s-b.s);const def=Math.max(0,ws.indexOf(first));
+ const key=[S.place,L.n,S.hideAvoid,S.lieu,S.afterWork,S.ignoreSG,fm].join('|');
+ if(key!==pickKey){pick=def;pickKey=key}
+ if(pick>=ws.length)pick=def;
+ curWs=ws;
+ const cs=crowdsFor(p).filter(x=>x.w!=='SG').sort((a,b)=>a.s-b.s);
+ const conf={h:'high',m:'moderate',l:'low'};
+ const rng=x=>x.s===x.e?fmt(x.s):fmtRange(x.s,x.e);
+ const notes=p.months?['Best season: '+MS2(p.months)+'. '+p.note]:DATA.notes[p.cc]||[];
+ const cn=P.filter(x=>x.area);
+ $('results').innerHTML=
+ '<div class="rhead"><h2>'+esc(p.area?'China: '+p.name:p.name)+', '+L.n.toLowerCase()+'</h2><p>'+(p.area?'':esc(p.places)+'. ')+'Flight: '+esc(p.flight)+'.'+(S.days?'':' Trip length suggested for this place.')+(fw?' Your '+MONL[fm]+' dates are marked in blue, with the best dates in the rest of the year around them, in date order.':'')+'</p></div>'+
+ (ws.length?'<div class="res"><div>'+ws.map((w,i)=>windowCard(w,i,p,true)).join('')+'</div><aside class="calside" aria-label="Calendar">'+calHTML(ws[pick])+'</aside></div>':'<div class="empty">No dates fit. Untick "Skip crowded dates" under Leave settings.</div>')+
+ (p.id==='cn'?'<div class="panel"><p><b>Holidays are the same across China, but the best season is not.</b> Type a place, such as Chengdu or Harbin, to see dates in its best season. The usual best months:</p>'+cn.map(r=>'<div class="season"><b>'+esc(r.name)+'</b><span>'+MS2(r.months)+'</span></div>').join('')+'</div>':'')+
+ (notes.length?'<div class="panel">'+notes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</div>':'')+
+ '<details class="more"><summary>'+esc(p.cc==='CN'?'China':p.name)+' holidays and crowds in 2027</summary><ul class="ev in">'+cs.map(x=>'<li><b>'+rng(x)+'</b><span>'+(LVL[x.lvl]?'<span class="tag '+x.lvl+'">'+LVL[x.lvl]+'</span> ':'')+esc(x.label)+(x.w==='ASIA'?' (China)':'')+(x.unc?'<span class="unc">unconfirmed</span>':'')+' <span class="small">\u00b7 '+conf[x.conf]+' confidence</span></span></li>').join('')+'</ul></details>';
+}
+
+function renderWhen(){
+ const L=curL(),m=S.month;
+ const rows=P.filter(p=>p.id!=='cn').map(p=>({p,w:windows(p,L,opts(1,{month:m,keepOff:true}))[0]})).filter(r=>r.w);
+ rows.sort((a,b)=>(a.w.lvl>1)-(b.w.lvl>1)||(a.w.off?1:0)-(b.w.off?1:0)||(S.ignoreSG?a.w.lvl-b.w.lvl:a.w.leave-b.w.leave)||a.w.lvl-b.w.lvl||P.indexOf(a.p)-P.indexOf(b.p));
+ const h=holsIn(m);
+ const good=rows.filter(r=>r.w.lvl<2&&!r.w.off),rest=rows.filter(r=>r.w.lvl>=2||r.w.off);
+ const row=r=>'<button class="row" data-p="'+r.p.id+'"><b>'+esc(r.p.area?r.p.name+', China':r.p.name)+'</b><span class="lv"><b>'+(S.ignoreSG?r.w.len:r.w.leave)+'</b><small>'+(S.ignoreSG?'days':'leave '+(r.w.leave===1?'day':'days'))+'</small></span><span class="when">'+fmtRange(r.w.s,r.w.e)+' \u00b7 '+pl(r.w.len,'day')+'</span>'+tags(r.w,r.p,true)+'</button>';
+ $('results').innerHTML='<div class="rhead"><h2>'+MONL[m]+', '+L.n.toLowerCase()+'</h2><p>'+(h.length?'Holidays this month: '+esc(h.join(', '))+'. ':'')+'Tap a place for all its dates.</p></div>'+
+  (rows.length?'<div class="rows">'+good.slice(0,10).map(row).join('')+'</div>'+
+   (good.length>10?'<details class="more"><summary>More places that fit '+MONL[m]+' ('+(good.length-10)+')</summary><div class="rows in">'+good.slice(10).map(row).join('')+'</div></details>':'')+
+   (rest.length?'<details class="more"><summary>Crowded or out of season in '+MONL[m]+' ('+rest.length+')</summary><div class="rows in">'+rest.map(row).join('')+'</div></details>':'')
+  :'<div class="empty">No dates left in '+MONL[m]+' 2027 for this length. Dates less than four weeks away are skipped.</div>');
+}
+
+function renderDates(){
+ const n=curDays(),s=S.start?Date.parse(S.start):NaN;
+ const head='<div class="rhead"><h2>Your dates, '+pl(n,'day').toLowerCase()+'</h2><p>Leave needed for the days you pick, counting Singapore public holidays.</p></div>';
+ if(isNaN(s)||s<D(1,1)||s>END){$('results').innerHTML=head+'<div class="empty">Pick the day you fly out, in 2027, and how many days you want to go.</div>';return}
+ const e=s+(n-1)*MS;
+ if(e>END){$('results').innerHTML=head+'<div class="empty">That trip runs into 2028, past the holidays this planner knows. Pick fewer days or an earlier first day.</div>';return}
+ const days=[];let leave=0,sat=0;
+ for(let i=0;i<n;i++){const t=s+i*MS,dw=new Date(t).getUTCDay(),h=S.ignoreSG?null:holAt.get(t);let k=dw===0||dw===6?'w':'f';if(h){k='h';if(h.sat)sat++}else if(k==='f'){k='l';leave++}days.push({t,k,h})}
+ if(S.afterWork&&days[0].k==='l'){days[0].k='a';leave--}
+ if(S.lieu&&sat){let m=Math.min(sat,leave);for(const d of days){if(!m)break;if(d.k==='l'){d.k='i';m--;leave--}}}
+ const w={s,e,len:n,leave,days,hit:[],off:false,lvl:0};
+ pick=0;pickKey='';curWs=[w];
+ const lv=days.filter(d=>d.k==='l').map(d=>fmt(d.t));
+ const hs=[...new Set(days.filter(d=>d.h).map(d=>d.h.name.replace(/ \(.*\)/,'')))];
+ const info=CROWDS.filter(x=>x.w==='SG'&&x.s<=e&&x.e>=s);
+ const mo=new Date(s).getUTCMonth();
+ $('results').innerHTML=head+'<div class="res"><div><article class="win top1"><div class="wtop"><div><h3>'+fmtRange(s,e)+'</h3><p>'+pl(n,'day')+' away'+(hs.length?', using '+esc(hs.join(' and ')):S.ignoreSG?'':', no public holidays')+'</p></div>'+
+  '<span class="lv"><b>'+(S.ignoreSG?n:leave)+'</b><small>'+(S.ignoreSG?'days':'leave '+(leave===1?'day':'days'))+'</small></span></div>'+
+  '<div class="calin">'+calHTML(w)+'</div>'+
+  (S.ignoreSG?'':'<p class="small" style="margin:0">'+(lv.length?'Take leave: '+esc(lv.join(', ')):'No leave needed')+(days.some(d=>d.k==='a')?'. First day free, you fly after work':'')+(days.some(d=>d.k==='i')?'. Day in lieu used for a Saturday holiday':'')+'.</p>')+
+  (info.length?'<div class="tags">'+info.map(x=>'<span class="tag info">'+esc(x.label)+'</span>').join('')+'</div>':'')+
+  '<button class="link" data-when="'+mo+'">Places that suit '+MONL[mo]+'</button></article></div><aside class="calside" aria-label="Calendar">'+calHTML(w)+'</aside></div>';
+}
+function render(){sync();(S.mode==='where'?renderWhere:S.mode==='dates'?renderDates:renderWhen)();snap()}
+
+/* ---------- events ---------- */
+$('mWhere').onclick=()=>{S.focus=null;S.mode='where';save();render()};
+$('mWhen').onclick=()=>{S.mode='when';save();render()};
+$('mDates').onclick=()=>{S.mode='dates';save();render()};
+$('start').addEventListener('change',e=>{S.start=e.target.value;save();render()});
+$('q').addEventListener('input',e=>{S.q=e.target.value;renderPlaces();const b=best();if(b&&S.place!==b.id){S.focus=null;S.place=b.id;S.days=null;save();render();$('q').focus()}});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const m=matches();if(m[0]){S.focus=null;S.place=m[0].id;S.days=null;save();render()}}});
+$('places').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.more){S.q='China';$('q').value='China';renderPlaces();return}S.focus=null;S.place=b.dataset.p;S.days=null;save();render()});
+$('months').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.month=Number(b.dataset.m);save();render()}});
+$('days').addEventListener('input',e=>{const n=Math.round(+e.target.value);if(n>=2&&n<=30){S.days=n;save();render()}});
+$('days').addEventListener('blur',()=>{$('days').value=curDays()});
+$('results').addEventListener('click',e=>{
+ const r=e.target.closest('[data-p]');if(r){S.focus=S.mode==='when'?{id:r.dataset.p,m:S.month}:null;S.mode='where';S.place=r.dataset.p;S.q='';save();render();const mn=S.focus&&document.querySelector('#results .win.mine');if(mn)requestAnimationFrame(()=>mn.scrollIntoView({behavior:'smooth',block:'start'}));else scrollTo({top:0,behavior:'smooth'});return}
+ const w=e.target.closest('[data-when]');if(w){S.mode='when';S.month=Number(w.dataset.when);save();render();scrollTo({top:0,behavior:'smooth'});return}
+ const k=e.target.closest('[data-pick]');if(k)setPick(Number(k.dataset.pick))
+});
+for(const k of ['hideAvoid','lieu','afterWork','ignoreSG'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;save();render()});
+
+function snap(){}
+function start(d){if(d&&d.S)S={...S,...d.S};if(S.place&&!byId[S.place])S.place='';if(S.len&&!LENS[S.len])S.days=null;render()}
+start({});
+}
+</script>
+</body>
+</html>
