@@ -35,12 +35,909 @@
     <button type="button" role="tab" id="tabSell" aria-selected="false">Selling<small>What do I walk away with?</small></button>
   </div>
 </div>
-<iframe id="buy" title="Buying calculator"></iframe>
-<iframe id="sell" title="Selling calculator" hidden></iframe>
+<iframe id="buy" title="Buying calculator" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot;&gt;
+&lt;title&gt;Can I afford this home? Singapore property cost estimate&lt;/title&gt;
+&lt;style&gt;
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #16191d; --muted: #5d6670; --line: #e3e6ea;
+    --accent: #0f6e5a; --accent-soft: #e4f3ef; --warn: #9a5b00; --warn-soft: #fff4e0;
+    --bad: #b3261e; --bad-soft: #fde8e6; --good: #1d7a3a; --good-soft: #e6f4ea;
+    --cash: #8a4b00; --cpf: #1b5fa8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111417; --card: #1a1e22; --text: #e9ecef; --muted: #9aa3ad; --line: #2b3137;
+      --accent: #4cc3a5; --accent-soft: #15302a; --warn: #f0b860; --warn-soft: #33270f;
+      --bad: #ff8a80; --bad-soft: #3a1714; --good: #7fd69a; --good-soft: #14301d;
+      --cash: #f0b860; --cpf: #8ab8f0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.45; font-size: 16px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 16px 14px 60px; }
+  h1 { font-size: 1.45rem; margin: 6px 0 4px; }
+  h2 { font-size: 1.1rem; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 14px; font-size: .95rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 14px 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  input, select { width: 100%; font-size: 16px; padding: 10px 11px; border-radius: 10px;
+                  border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  .hint { font-size: .78rem; color: var(--muted); margin-top: 3px; }
+  details summary { cursor: pointer; color: var(--accent); font-weight: 600; margin-top: 6px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 560px) { .tiles { grid-template-columns: 1fr 1fr; } }
+  .tile { background: var(--bg); border-radius: 12px; padding: 12px; border: 1px solid var(--line); }
+  .tile .k { font-size: .78rem; color: var(--muted); }
+  .tile .v { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+  .tile.good { background: var(--good-soft); } .tile.good .v { color: var(--good); }
+  .tile.bad { background: var(--bad-soft); } .tile.bad .v { color: var(--bad); }
+  .verdict { font-size: 1.05rem; font-weight: 600; padding: 12px 14px; border-radius: 12px; margin-bottom: 12px; }
+  .verdict.good { background: var(--good-soft); color: var(--good); }
+  .verdict.bad { background: var(--bad-soft); color: var(--bad); }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  td, th { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  tr.total td { font-weight: 700; border-bottom: none; }
+  .rules { font-size: .78rem; color: var(--muted); margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .rules a { color: var(--accent); }
+  .pill { display: inline-block; font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .pill.cash { color: var(--cash); border: 1px solid var(--cash); }
+  .pill.cpf { color: var(--cpf); border: 1px solid var(--cpf); }
+  .pill.both { color: var(--muted); border: 1px solid var(--muted); }
+  .warn { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 10px 12px; font-size: .9rem; margin: 8px 0; }
+  .bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 8px 0 4px; background: var(--line); }
+  .bar span { display: block; height: 100%; }
+  .legend { font-size: .8rem; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .tl { list-style: none; margin: 0; padding: 0; }
+  .tl li { position: relative; padding: 0 0 16px 22px; border-left: 2px solid var(--line); margin-left: 6px; }
+  .tl li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .tl li::before { content: &quot;&quot;; position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+  .tl .when { font-size: .8rem; color: var(--muted); }
+  .tl .what { font-weight: 600; }
+  .tl .amt { float: right; font-weight: 700; margin-left: 8px; }
+  .disclaimer { font-size: .82rem; color: var(--muted); }
+  .muted { color: var(--muted); }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;wrap&quot;&gt;
+  &lt;h1&gt;Can I afford this home?&lt;/h1&gt;
+  &lt;p class=&quot;sub&quot;&gt;A quick Singapore estimate of stamp duty, how much you can borrow, how much cash and CPF you need, and when each payment is due. &lt;span id=&quot;asofTop&quot;&gt;&lt;/span&gt;&lt;/p&gt;
+
+  &lt;div class=&quot;card&quot; id=&quot;inputs&quot;&gt;
+    &lt;h2&gt;About the home&lt;/h2&gt;
+    &lt;div class=&quot;grid&quot;&gt;
+      &lt;div&gt;&lt;label for=&quot;price&quot;&gt;Purchase price (S$)&lt;/label&gt;&lt;input id=&quot;price&quot; inputmode=&quot;numeric&quot; value=&quot;1,500,000&quot;&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;ptype&quot;&gt;Property type&lt;/label&gt;
+        &lt;select id=&quot;ptype&quot;&gt;
+          &lt;option value=&quot;private&quot;&gt;Private, completed (resale)&lt;/option&gt;
+          &lt;option value=&quot;hdb&quot;&gt;HDB resale flat&lt;/option&gt;
+        &lt;/select&gt;&lt;/div&gt;
+      &lt;div id=&quot;loanTypeWrap&quot;&gt;&lt;label for=&quot;loanType&quot;&gt;Loan from&lt;/label&gt;
+        &lt;select id=&quot;loanType&quot;&gt;
+          &lt;option value=&quot;bank&quot;&gt;Bank loan&lt;/option&gt;
+          &lt;option value=&quot;hdb&quot;&gt;HDB housing loan&lt;/option&gt;
+        &lt;/select&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;otpDate&quot;&gt;Option date (for the timeline)&lt;/label&gt;&lt;input id=&quot;otpDate&quot; type=&quot;date&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;h2 style=&quot;margin-top:18px&quot;&gt;About the buyer&lt;/h2&gt;
+    &lt;div class=&quot;grid&quot;&gt;
+      &lt;div&gt;&lt;label for=&quot;profile&quot;&gt;Citizenship&lt;/label&gt;
+        &lt;select id=&quot;profile&quot;&gt;
+          &lt;option value=&quot;SC&quot;&gt;Singapore Citizen&lt;/option&gt;
+          &lt;option value=&quot;PR&quot;&gt;Singapore Permanent Resident&lt;/option&gt;
+          &lt;option value=&quot;FR&quot;&gt;Foreigner&lt;/option&gt;
+        &lt;/select&gt;
+        &lt;div class=&quot;hint&quot;&gt;Buying jointly? Pick the profile with the highest stamp duty. The highest rate applies to the whole price.&lt;/div&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;owned&quot;&gt;Homes already owned (before this one)&lt;/label&gt;
+        &lt;select id=&quot;owned&quot;&gt;&lt;option value=&quot;0&quot;&gt;None&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;1&lt;/option&gt;&lt;option value=&quot;2&quot;&gt;2 or more&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;loans&quot;&gt;Housing loans still outstanding&lt;/label&gt;
+        &lt;select id=&quot;loans&quot;&gt;&lt;option value=&quot;0&quot;&gt;None&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;1&lt;/option&gt;&lt;option value=&quot;2&quot;&gt;2 or more&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;age&quot;&gt;Age&lt;/label&gt;&lt;input id=&quot;age&quot; inputmode=&quot;numeric&quot; value=&quot;35&quot;&gt;
+        &lt;div class=&quot;hint&quot;&gt;Joint buyers: banks use an income-weighted average age.&lt;/div&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;income&quot;&gt;Fixed gross monthly income (S$)&lt;/label&gt;&lt;input id=&quot;income&quot; inputmode=&quot;numeric&quot; value=&quot;15,000&quot;&gt;
+        &lt;div class=&quot;hint&quot;&gt;Combined, if buying jointly.&lt;/div&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;varIncome&quot;&gt;Variable monthly income (S$)&lt;/label&gt;&lt;input id=&quot;varIncome&quot; inputmode=&quot;numeric&quot; value=&quot;0&quot;&gt;
+        &lt;div class=&quot;hint&quot;&gt;Bonus, commission or rent, as a monthly average. Banks count only 70% of it.&lt;/div&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;debts&quot;&gt;Existing monthly debt repayments (S$)&lt;/label&gt;&lt;input id=&quot;debts&quot; inputmode=&quot;numeric&quot; value=&quot;800&quot;&gt;
+        &lt;div class=&quot;hint&quot;&gt;Car loan, other home loans, personal loans, card minimums.&lt;/div&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;tenure&quot;&gt;Loan tenure you want (years)&lt;/label&gt;&lt;input id=&quot;tenure&quot; inputmode=&quot;numeric&quot; value=&quot;30&quot;&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;cash&quot;&gt;Cash on hand (S$)&lt;/label&gt;&lt;input id=&quot;cash&quot; inputmode=&quot;numeric&quot; value=&quot;250,000&quot;&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;cpf&quot;&gt;CPF Ordinary Account balance (S$)&lt;/label&gt;&lt;input id=&quot;cpf&quot; inputmode=&quot;numeric&quot; value=&quot;200,000&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;details&gt;
+      &lt;summary&gt;More settings&lt;/summary&gt;
+      &lt;div class=&quot;grid&quot; style=&quot;margin-top:10px&quot;&gt;
+        &lt;div&gt;&lt;label for=&quot;rate&quot;&gt;Your loan interest rate (% a year)&lt;/label&gt;&lt;input id=&quot;rate&quot; inputmode=&quot;decimal&quot; value=&quot;2.8&quot;&gt;
+          &lt;div class=&quot;hint&quot;&gt;Used for your actual monthly instalment. The loan limit uses the official stress rate.&lt;/div&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;label for=&quot;legal&quot;&gt;Legal fees (S$, estimate)&lt;/label&gt;&lt;input id=&quot;legal&quot; inputmode=&quot;numeric&quot; value=&quot;&quot;&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;label for=&quot;valuation&quot;&gt;Valuation fee (S$, estimate)&lt;/label&gt;&lt;input id=&quot;valuation&quot; inputmode=&quot;numeric&quot; value=&quot;&quot;&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/details&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;card&quot; id=&quot;summary&quot;&gt;&lt;/div&gt;
+  &lt;div id=&quot;warnings&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;card&quot; id=&quot;dutyCard&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;card&quot; id=&quot;loanCard&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;card&quot; id=&quot;splitCard&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;card&quot; id=&quot;timelineCard&quot;&gt;&lt;/div&gt;
+
+  &lt;div class=&quot;card disclaimer&quot; id=&quot;disclaimer&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+/* =====================================================================
+   RULES CONFIG. Update the values and the &quot;asOf&quot; dates here when the
+   government changes a rule. Everything else reads from this block.
+   ===================================================================== */
+const RULES = {
+  checkedOn: &quot;18 Dec 2026&quot;,            // date these rules were last checked against official pages
+
+  // Buyer&#x27;s Stamp Duty (BSD), residential. IRAS. Effective 15 Feb 2023.
+  bsd: {
+    asOf: &quot;rates effective 15 Feb 2023&quot;,
+    url: &quot;https://www.iras.gov.sg/taxes/stamp-duty/for-property/buying-or-acquiring-property/buyer&#x27;s-stamp-duty-(bsd)&quot;,
+    bands: [ // [band size, rate]; last band is the remainder
+      [180000, 0.01], [180000, 0.02], [640000, 0.03], [500000, 0.04], [1500000, 0.05], [Infinity, 0.06]
+    ],
+    dueDays: 14                         // BSD/ABSD due within 14 days of exercising the option (IRAS FAQ)
+  },
+
+  // Additional Buyer&#x27;s Stamp Duty (ABSD), residential. IRAS. Effective 27 Apr 2023.
+  absd: {
+    asOf: &quot;rates effective 27 Apr 2023&quot;,
+    url: &quot;https://www.iras.gov.sg/taxes/stamp-duty/for-property/buying-or-acquiring-property/additional-buyer&#x27;s-stamp-duty-(absd)&quot;,
+    // index = homes already owned before this purchase: 0 = first, 1 = second, 2 = third and later
+    SC: [0, 0.20, 0.30],
+    PR: [0.05, 0.30, 0.35],
+    FR: [0.60, 0.60, 0.60]
+  },
+
+  // Loan-to-value (LTV) limits for loans from banks and other financial institutions. MAS.
+  ltv: {
+    asOf: &quot;MAS page last updated 27 Mar 2024&quot;,
+    url: &quot;https://www.mas.gov.sg/regulation/explainers/new-housing-loans/loan-tenure-and-loan-to-value-limits&quot;,
+    // index = outstanding housing loans: 0, 1, 2+
+    standard: [0.75, 0.45, 0.35],
+    longer:   [0.55, 0.25, 0.15],       // if tenure is longer than the trigger, or loan runs past age 65
+    minCashStandard: [0.05, 0.25, 0.25],
+    minCashLonger:   [0.10, 0.25, 0.25],
+    longerTrigger: { private: 30, hdb: 25 }, // years
+    maxTenure: { private: 35, hdb: 30 },     // years
+    ageLimit: 65
+  },
+
+  // Total Debt Servicing Ratio (TDSR). MAS.
+  tdsr: {
+    asOf: &quot;MAS page last updated 29 Sep 2022&quot;,
+    url: &quot;https://www.mas.gov.sg/regulation/explainers/tdsr-for-property-loans/calculating-tdsr&quot;,
+    limit: 0.55,
+    stressRateFloor: 0.04,              // medium-term rate floor for residential loans
+    variableHaircut: 0.30               // at least 30% off variable and rental income
+  },
+
+  // Mortgage Servicing Ratio (MSR), HDB flats and ECs within MOP. MAS.
+  msr: {
+    asOf: &quot;MAS page last updated 15 Dec 2021&quot;,
+    url: &quot;https://www.mas.gov.sg/regulation/explainers/new-housing-loans/msr-and-tdsr-rules&quot;,
+    limit: 0.30
+  },
+
+  // HDB housing loan.
+  hdbLoan: {
+    asOf: &quot;75% LTV from 20 Aug 2024; 3% eligibility floor from 30 Sep 2022&quot;,
+    url: &quot;https://www.hdb.gov.sg/business-partners/estate-agents-and-salespersons/letters-to-keos/measures-to-cool-the-hdb-resale-market-and-provide-greater-support-for-first-time-home-buyers&quot;,
+    ltv: 0.75,
+    rate: 0.026,                        // concessionary rate, pegged at CPF OA rate + 0.1%. NOT re-checked for the current quarter.
+    stressRateFloor: 0.03,              // floor HDB uses to work out how much you can borrow
+    maxTenure: 25,
+    ageLimit: 65
+  },
+
+  // HDB resale Option to Purchase. HDB notes updated 1 Dec 2026.
+  hdbOtp: {
+    asOf: &quot;HDB notes updated 1 Dec 2026&quot;,
+    url: &quot;https://www.hdb.gov.sg/-/media/managing-my-home/selling-a-flat/process-for-selling-a-flat/option-to-purchase/OTP-Important-Notes.pdf&quot;,
+    optionFeeMax: 1000,
+    depositMax: 5000,                   // option fee + exercise fee together
+    optionDays: 21,
+    completionWeeksAfterAcceptance: 8,
+    assumedDaysToHdbAcceptance: 14      // ASSUMPTION for the timeline only
+  },
+
+  // Private resale Option to Purchase. MARKET PRACTICE, not law. Check the actual OTP.
+  privateOtp: {
+    optionFeePct: 0.01,
+    exerciseFeePct: 0.04,
+    optionDays: 14,
+    completionWeeks: 10                 // typical 8 to 12 weeks after exercise
+  },
+
+  // CPF use for housing. CPF Board.
+  cpf: {
+    asOf: &quot;CPF page last updated 22 Apr 2026&quot;,
+    url: &quot;https://www.cpf.gov.sg/service/article/which-property-related-fees-can-i-use-my-cpf-savings-for&quot;
+  },
+
+  // Fee ESTIMATES (not regulated; quotes vary)
+  fees: {
+    legal: { private: 3000, hdbBank: 2800, hdbHdb: 2000 },
+    valuation: { private: 500, hdb: 120 }
+  }
+};
+/* ===================== END OF RULES CONFIG ===================== */
+
+const $ = id =&gt; document.getElementById(id);
+const num = v =&gt; { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, &quot;&quot;)); return isNaN(n) ? 0 : n; };
+const fmt = n =&gt; &quot;S$&quot; + Math.round(n).toLocaleString(&quot;en-SG&quot;);
+const pct = n =&gt; (Math.round(n * 1000) / 10) + &quot;%&quot;;
+
+function bsd(price) {
+  let left = price, duty = 0;
+  for (const [size, rate] of RULES.bsd.bands) {
+    const part = Math.min(left, size);
+    duty += part * rate;
+    left -= part;
+    if (left &lt;= 0) break;
+  }
+  return Math.floor(duty);
+}
+
+function absd(price, profile, owned) {
+  const rate = RULES.absd[profile][Math.min(owned, 2)];
+  return { rate, amount: Math.floor(price * rate) };
+}
+
+// Present value of a monthly payment stream
+function pv(payment, annualRate, years) {
+  const r = annualRate / 12, n = years * 12;
+  if (n &lt;= 0 || payment &lt;= 0) return 0;
+  return r === 0 ? payment * n : payment * (1 - Math.pow(1 + r, -n)) / r;
+}
+function pmt(loan, annualRate, years) {
+  const r = annualRate / 12, n = years * 12;
+  if (n &lt;= 0 || loan &lt;= 0) return 0;
+  return r === 0 ? loan / n : loan * r / (1 - Math.pow(1 + r, -n));
+}
+
+function compute(i) {
+  const R = RULES, out = { warnings: [] };
+  const isHdb = i.ptype === &quot;hdb&quot;;
+  const hdbLoan = isHdb &amp;&amp; i.loanType === &quot;hdb&quot;;
+  const loansIdx = Math.min(i.loans, 2);
+
+  // Stamp duties
+  out.bsd = bsd(i.price);
+  const a = absd(i.price, i.profile, i.owned);
+  out.absdRate = a.rate; out.absd = a.amount;
+  out.stampDuty = out.bsd + out.absd;
+
+  // Tenure and LTV
+  let ltv, minCashPct, tenure, stressRate, lowerLtv = false;
+  if (hdbLoan) {
+    tenure = Math.max(0, Math.min(i.tenure, R.hdbLoan.maxTenure, R.hdbLoan.ageLimit - i.age));
+    ltv = R.hdbLoan.ltv;
+    minCashPct = 0;
+    stressRate = Math.max(R.hdbLoan.stressRateFloor, R.hdbLoan.rate);
+    out.actualRate = R.hdbLoan.rate;
+    if (tenure &lt; i.tenure) out.warnings.push(`HDB loans run for at most ${R.hdbLoan.maxTenure} years and must end by age ${R.hdbLoan.ageLimit}, so the tenure is cut to ${tenure} years.`);
+    if (i.loans &gt; 0) out.warnings.push(&quot;An HDB housing loan is generally not available while you still have another housing loan. Check eligibility with HDB.&quot;);
+  } else {
+    const key = isHdb ? &quot;hdb&quot; : &quot;private&quot;;
+    tenure = Math.min(i.tenure, R.ltv.maxTenure[key]);
+    if (tenure &lt; i.tenure) out.warnings.push(`Bank loans for ${isHdb ? &quot;HDB flats&quot; : &quot;private homes&quot;} run for at most ${R.ltv.maxTenure[key]} years, so the tenure is cut to ${tenure} years.`);
+    lowerLtv = tenure &gt; R.ltv.longerTrigger[key] || (i.age + tenure) &gt; R.ltv.ageLimit;
+    ltv = (lowerLtv ? R.ltv.longer : R.ltv.standard)[loansIdx];
+    minCashPct = (lowerLtv ? R.ltv.minCashLonger : R.ltv.minCashStandard)[loansIdx];
+    stressRate = Math.max(R.tdsr.stressRateFloor, i.rate / 100);
+    out.actualRate = i.rate / 100;
+    if (lowerLtv) out.warnings.push(`The loan runs past age ${R.ltv.ageLimit} or longer than ${R.ltv.longerTrigger[key]} years, so the lower loan limit of ${pct(ltv)} applies. A shorter tenure would raise it.`);
+  }
+  out.tenure = tenure; out.ltv = ltv; out.minCashPct = minCashPct; out.stressRate = stressRate; out.lowerLtv = lowerLtv;
+
+  // Income tests
+  const effIncome = i.income + i.varIncome * (1 - R.tdsr.variableHaircut);
+  out.effIncome = effIncome;
+  const ltvLoan = i.price * ltv;
+  const caps = [{ name: &quot;Loan-to-value limit&quot;, loan: ltvLoan }];
+  if (!hdbLoan) {
+    const tdsrPay = Math.max(0, R.tdsr.limit * effIncome - i.debts);
+    out.tdsrPay = tdsrPay;
+    caps.push({ name: &quot;TDSR (55% of income)&quot;, loan: pv(tdsrPay, stressRate, tenure) });
+  }
+  if (isHdb) {
+    const msrPay = R.msr.limit * effIncome;
+    out.msrPay = msrPay;
+    caps.push({ name: &quot;MSR (30% of income)&quot;, loan: pv(msrPay, stressRate, tenure) });
+  }
+  caps.forEach(c =&gt; c.loan = Math.max(0, Math.floor(c.loan)));
+  const binding = caps.reduce((m, c) =&gt; c.loan &lt; m.loan ? c : m, caps[0]);
+  out.caps = caps; out.binding = binding;
+  out.loan = Math.min(binding.loan, i.price);
+  out.instalment = pmt(out.loan, out.actualRate, tenure);
+  out.stressInstalment = pmt(out.loan, stressRate, tenure);
+
+  // Downpayment split
+  const down = i.price - out.loan;
+  let deposit, optionFee, exerciseFee;
+  if (isHdb) {
+    optionFee = Math.min(R.hdbOtp.optionFeeMax, down);
+    exerciseFee = Math.min(R.hdbOtp.depositMax - optionFee, down - optionFee);
+  } else {
+    optionFee = Math.min(i.price * R.privateOtp.optionFeePct, down);
+    exerciseFee = Math.min(i.price * R.privateOtp.exerciseFeePct, down - optionFee);
+  }
+  deposit = optionFee + exerciseFee;
+  const minCash = i.price * minCashPct;
+  const cashFloor = Math.min(down, Math.max(minCash, deposit));   // CPF cannot pay option fees
+  const cpfDown = Math.min(i.cpf, down - cashFloor);
+  const cashDown = down - cpfDown;
+  let cpfLeft = i.cpf - cpfDown;
+  Object.assign(out, { down, optionFee, exerciseFee, deposit, minCash, cpfDown, cashDown });
+  out.balanceDownCash = cashDown - deposit;   // cash still due at completion
+
+  // Fees
+  out.legal = i.legal &gt; 0 ? i.legal : (isHdb ? (hdbLoan ? R.fees.legal.hdbHdb : R.fees.legal.hdbBank) : R.fees.legal.private);
+  out.valuation = i.valuation &gt; 0 ? i.valuation : (isHdb ? R.fees.valuation.hdb : R.fees.valuation.private);
+
+  // Stamp duty paid in cash first, CPF can reimburse after completion
+  out.cpfStampRefund = Math.min(cpfLeft, out.stampDuty); cpfLeft -= out.cpfStampRefund;
+  out.cpfLegal = Math.min(cpfLeft, out.legal); cpfLeft -= out.cpfLegal;
+  out.cashLegal = out.legal - out.cpfLegal;
+  out.cpfLeft = cpfLeft;
+
+  out.peakCash = cashDown + out.stampDuty + out.cashLegal + out.valuation;
+  out.netCash = out.peakCash - out.cpfStampRefund;
+  out.buffer = i.cash - out.peakCash;
+  out.cpfUsed = cpfDown + out.cpfStampRefund + out.cpfLegal;
+  out.totalCost = i.price + out.stampDuty + out.legal + out.valuation;
+
+  // Eligibility warnings
+  if (isHdb &amp;&amp; i.profile === &quot;FR&quot;) out.warnings.unshift(&quot;Foreigners cannot buy HDB flats. The figures below are for illustration only.&quot;);
+  if (isHdb &amp;&amp; i.owned &gt; 0) out.warnings.push(&quot;HDB resale buyers who own other property usually must sell it first, and private property owners face a waiting period. Check eligibility with HDB.&quot;);
+  if (isHdb &amp;&amp; i.profile === &quot;PR&quot;) out.warnings.push(&quot;PR households have extra HDB eligibility rules (for example, at least two PRs). Check with HDB.&quot;);
+  if (out.loan &lt;= 0) out.warnings.push(&quot;Based on the income and debts entered, no loan is possible.&quot;);
+  if (i.age + tenure &gt; 75 &amp;&amp; !hdbLoan) out.warnings.push(&quot;Many banks will not lend past about age 75, even where the rules allow it.&quot;);
+  return out;
+}
+
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function fdate(d) { return d.toLocaleDateString(&quot;en-SG&quot;, { day: &quot;numeric&quot;, month: &quot;short&quot;, year: &quot;numeric&quot; }); }
+function rulesLine(parts) {
+  return `&lt;div class=&quot;rules&quot;&gt;Rules as of ${RULES.checkedOn}: ` + parts.map(p =&gt; `&lt;a href=&quot;${p.url}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;${p.label}&lt;/a&gt; (${p.asOf})`).join(&quot;; &quot;) + &quot;.&lt;/div&gt;&quot;;
+}
+
+function readInputs() {
+  return {
+    price: num($(&quot;price&quot;).value), ptype: $(&quot;ptype&quot;).value, loanType: $(&quot;loanType&quot;).value,
+    profile: $(&quot;profile&quot;).value, owned: num($(&quot;owned&quot;).value), loans: num($(&quot;loans&quot;).value),
+    age: num($(&quot;age&quot;).value), income: num($(&quot;income&quot;).value), varIncome: num($(&quot;varIncome&quot;).value),
+    debts: num($(&quot;debts&quot;).value), tenure: num($(&quot;tenure&quot;).value), cash: num($(&quot;cash&quot;).value),
+    cpf: num($(&quot;cpf&quot;).value), rate: num($(&quot;rate&quot;).value), legal: num($(&quot;legal&quot;).value),
+    valuation: num($(&quot;valuation&quot;).value), otpDate: $(&quot;otpDate&quot;).value
+  };
+}
+
+function render() {
+  const i = readInputs();
+  const isHdb = i.ptype === &quot;hdb&quot;;
+  $(&quot;loanTypeWrap&quot;).style.display = isHdb ? &quot;&quot; : &quot;none&quot;;
+  if (!isHdb) i.loanType = &quot;bank&quot;;
+  const hdbLoan = isHdb &amp;&amp; i.loanType === &quot;hdb&quot;;
+  if (i.price &lt;= 0) { $(&quot;summary&quot;).innerHTML = &quot;&lt;p&gt;Enter a purchase price to start.&lt;/p&gt;&quot;; return; }
+  const o = compute(i);
+  const R = RULES;
+
+  // Summary
+  const ok = o.buffer &gt;= 0;
+  $(&quot;summary&quot;).innerHTML = `
+    &lt;div class=&quot;verdict ${ok ? &quot;good&quot; : &quot;bad&quot;}&quot;&gt;${ok
+      ? `Looks affordable on paper. You&#x27;d have about ${fmt(o.buffer)} of cash left after the upfront payments.`
+      : `You&#x27;d be about ${fmt(-o.buffer)} short on cash for the upfront payments.`}&lt;/div&gt;
+    &lt;div class=&quot;tiles&quot;&gt;
+      &lt;div class=&quot;tile&quot;&gt;&lt;div class=&quot;k&quot;&gt;Cash needed before CPF refunds&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;${fmt(o.peakCash)}&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;tile&quot;&gt;&lt;div class=&quot;k&quot;&gt;Your cash&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;${fmt(i.cash)}&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;tile ${ok ? &quot;good&quot; : &quot;bad&quot;}&quot;&gt;&lt;div class=&quot;k&quot;&gt;${ok ? &quot;Cash buffer&quot; : &quot;Cash shortfall&quot;}&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;${fmt(Math.abs(o.buffer))}&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;tile&quot;&gt;&lt;div class=&quot;k&quot;&gt;Largest loan&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;${fmt(o.loan)}&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;tile&quot;&gt;&lt;div class=&quot;k&quot;&gt;Monthly instalment at ${pct(o.actualRate)}&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;${fmt(o.instalment)}&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;tile&quot;&gt;&lt;div class=&quot;k&quot;&gt;CPF OA used&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;${fmt(o.cpfUsed)}&lt;/div&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;p class=&quot;muted&quot; style=&quot;font-size:.85rem;margin:10px 0 0&quot;&gt;After CPF pays you back for stamp duty, your cash outlay settles at ${fmt(o.netCash)}. Total cost of the purchase is ${fmt(o.totalCost)}.&lt;/p&gt;`;
+
+  $(&quot;warnings&quot;).innerHTML = o.warnings.map(w =&gt; `&lt;div class=&quot;warn&quot;&gt;${w}&lt;/div&gt;`).join(&quot;&quot;);
+
+  // Stamp duty
+  $(&quot;dutyCard&quot;).innerHTML = `
+    &lt;h2&gt;Stamp duty&lt;/h2&gt;
+    &lt;table&gt;
+      &lt;tr&gt;&lt;td&gt;Buyer&#x27;s Stamp Duty (BSD)&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${fmt(o.bsd)}&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Additional Buyer&#x27;s Stamp Duty (ABSD) at ${pct(o.absdRate)}&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${fmt(o.absd)}&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr class=&quot;total&quot;&gt;&lt;td&gt;Total stamp duty&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${fmt(o.stampDuty)}&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+    &lt;p class=&quot;muted&quot; style=&quot;font-size:.85rem&quot;&gt;Due within ${R.bsd.dueDays} days of exercising the option${isHdb ? &quot; (for HDB flats, of HDB&#x27;s approval letter)&quot; : &quot;&quot;}. Usually paid in cash first, then CPF can pay you back after completion. Remissions, such as for some married couples, are not included.&lt;/p&gt;
+    ${rulesLine([{ label: &quot;IRAS BSD&quot;, url: R.bsd.url, asOf: R.bsd.asOf }, { label: &quot;IRAS ABSD&quot;, url: R.absd.url, asOf: R.absd.asOf }])}`;
+
+  // Loan
+  const capRows = o.caps.map(c =&gt; `&lt;tr&gt;&lt;td&gt;${c.name}${c === o.binding ? &quot; &lt;b&gt;(sets your limit)&lt;/b&gt;&quot; : &quot;&quot;}&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${fmt(c.loan)}&lt;/td&gt;&lt;/tr&gt;`).join(&quot;&quot;);
+  const loanRules = hdbLoan
+    ? [{ label: &quot;HDB loan limit&quot;, url: R.hdbLoan.url, asOf: R.hdbLoan.asOf }, { label: &quot;MAS MSR&quot;, url: R.msr.url, asOf: R.msr.asOf }]
+    : [{ label: &quot;MAS LTV&quot;, url: R.ltv.url, asOf: R.ltv.asOf }, { label: &quot;MAS TDSR&quot;, url: R.tdsr.url, asOf: R.tdsr.asOf }].concat(isHdb ? [{ label: &quot;MAS MSR&quot;, url: R.msr.url, asOf: R.msr.asOf }] : []);
+  $(&quot;loanCard&quot;).innerHTML = `
+    &lt;h2&gt;How much you can borrow&lt;/h2&gt;
+    &lt;table&gt;
+      ${capRows}
+      &lt;tr class=&quot;total&quot;&gt;&lt;td&gt;Largest loan (the lowest of these)&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${fmt(o.loan)}&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+    &lt;p class=&quot;muted&quot; style=&quot;font-size:.85rem&quot;&gt;Loan-to-value limit ${pct(o.ltv)} over ${o.tenure} years. Income counted: ${fmt(o.effIncome)} a month. The income limits use a stress rate of ${pct(o.stressRate)}${hdbLoan ? &quot; (HDB&#x27;s floor)&quot; : &quot; (MAS floor or your rate, whichever is higher)&quot;}, so the real instalment of ${fmt(o.instalment)} is lower than the ${fmt(o.stressInstalment)} the lender tests.&lt;/p&gt;
+    ${rulesLine(loanRules)}`;
+
+  // Downpayment split
+  const tot = o.down || 1;
+  $(&quot;splitCard&quot;).innerHTML = `
+    &lt;h2&gt;Downpayment: cash vs CPF&lt;/h2&gt;
+    &lt;div class=&quot;bar&quot;&gt;&lt;span style=&quot;width:${o.cashDown / tot * 100}%;background:var(--cash)&quot;&gt;&lt;/span&gt;&lt;span style=&quot;width:${o.cpfDown / tot * 100}%;background:var(--cpf)&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;legend&quot;&gt;&lt;span&gt;&lt;i class=&quot;dot&quot; style=&quot;background:var(--cash)&quot;&gt;&lt;/i&gt;Cash ${fmt(o.cashDown)}&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;dot&quot; style=&quot;background:var(--cpf)&quot;&gt;&lt;/i&gt;CPF ${fmt(o.cpfDown)}&lt;/span&gt;&lt;/div&gt;
+    &lt;table style=&quot;margin-top:10px&quot;&gt;
+      &lt;tr&gt;&lt;td&gt;Downpayment (price minus loan)&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${fmt(o.down)}&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Minimum that must be cash${o.minCashPct ? ` (${pct(o.minCashPct)} of price)` : &quot;&quot;}&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${fmt(Math.max(o.minCash, o.deposit))}&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Paid from CPF OA&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${fmt(o.cpfDown)}&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Paid in cash&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${fmt(o.cashDown)}&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td colspan=&quot;2&quot; class=&quot;muted&quot; style=&quot;font-size:.85rem&quot;&gt;Option and exercise fees (${fmt(o.deposit)}) must be cash and count toward the cash part.&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+    &lt;h2 style=&quot;margin-top:16px&quot;&gt;Fees (estimates)&lt;/h2&gt;
+    &lt;table&gt;
+      &lt;tr&gt;&lt;td&gt;Legal fees, estimate &lt;span class=&quot;pill cpf&quot;&gt;CPF&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${fmt(o.legal)}&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Valuation fee, estimate &lt;span class=&quot;pill cash&quot;&gt;Cash&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${fmt(o.valuation)}&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+    &lt;p class=&quot;muted&quot; style=&quot;font-size:.85rem&quot;&gt;CPF OA left after this purchase: ${fmt(o.cpfLeft)}. CPF use can be capped by the property&#x27;s valuation and remaining lease, which this page doesn&#x27;t check.&lt;/p&gt;
+    ${rulesLine([{ label: &quot;CPF housing fees&quot;, url: R.cpf.url, asOf: R.cpf.asOf }, { label: &quot;MAS minimum cash&quot;, url: R.ltv.url, asOf: R.ltv.asOf }])}`;
+
+  // Timeline
+  const start = i.otpDate ? new Date(i.otpDate + &quot;T00:00:00&quot;) : new Date();
+  const items = [];
+  items.push({ when: &quot;Before the option&quot;, date: null, what: &quot;Valuation and loan approval&quot;, amt: o.valuation, pay: &quot;cash&quot; });
+  if (isHdb) {
+    const exDay = addDays(start, R.hdbOtp.optionDays);
+    const accept = addDays(exDay, R.hdbOtp.assumedDaysToHdbAcceptance);
+    const comp = addDays(accept, R.hdbOtp.completionWeeksAfterAcceptance * 7);
+    items.push({ when: fdate(start), what: &quot;Option fee to the seller&quot;, amt: o.optionFee, pay: &quot;cash&quot; });
+    items.push({ when: `By ${fdate(exDay)} (within ${R.hdbOtp.optionDays} days, 4pm)`, what: &quot;Exercise fee to the seller&quot;, amt: o.exerciseFee, pay: &quot;cash&quot; });
+    items.push({ when: `Within ${R.bsd.dueDays} days of HDB&#x27;s approval letter (about ${fdate(addDays(accept, R.bsd.dueDays))})`, what: &quot;Stamp duty (BSD + ABSD) to IRAS&quot;, amt: o.stampDuty, pay: &quot;cash&quot;, note: o.cpfStampRefund &gt; 0 ? `CPF can pay back ${fmt(o.cpfStampRefund)} after completion` : &quot;&quot; });
+    items.push({ when: `About ${fdate(comp)} (within ${R.hdbOtp.completionWeeksAfterAcceptance} weeks of HDB accepting the application)`, what: &quot;Completion: rest of downpayment, legal fees, loan starts&quot;, amt: o.balanceDownCash + o.cpfDown + o.legal, pay: &quot;both&quot;, note: `Cash ${fmt(o.balanceDownCash + o.cashLegal)}, CPF ${fmt(o.cpfDown + o.cpfLegal)}` });
+  } else {
+    const exDay = addDays(start, R.privateOtp.optionDays);
+    const comp = addDays(exDay, R.privateOtp.completionWeeks * 7);
+    items.push({ when: fdate(start), what: `Option fee to the seller (usually ${pct(R.privateOtp.optionFeePct)})`, amt: o.optionFee, pay: &quot;cash&quot; });
+    items.push({ when: `By ${fdate(exDay)} (usually within ${R.privateOtp.optionDays} days)`, what: `Exercise fee (usually ${pct(R.privateOtp.exerciseFeePct)})`, amt: o.exerciseFee, pay: &quot;cash&quot; });
+    items.push({ when: `By ${fdate(addDays(exDay, R.bsd.dueDays))} (within ${R.bsd.dueDays} days of exercising)`, what: &quot;Stamp duty (BSD + ABSD) to IRAS&quot;, amt: o.stampDuty, pay: &quot;cash&quot;, note: o.cpfStampRefund &gt; 0 ? `CPF can pay back ${fmt(o.cpfStampRefund)} after completion` : &quot;&quot; });
+    items.push({ when: `About ${fdate(comp)} (usually 8 to 12 weeks after exercising)`, what: &quot;Completion: rest of downpayment, legal fees, loan starts&quot;, amt: o.balanceDownCash + o.cpfDown + o.legal, pay: &quot;both&quot;, note: `Cash ${fmt(o.balanceDownCash + o.cashLegal)}, CPF ${fmt(o.cpfDown + o.cpfLegal)}` });
+  }
+  items.push({ when: &quot;Every month after completion&quot;, what: `Loan instalment for ${o.tenure} years`, amt: o.instalment, pay: &quot;both&quot;, note: &quot;Cash or CPF OA&quot; });
+  const pill = p =&gt; p === &quot;cash&quot; ? &#x27;&lt;span class=&quot;pill cash&quot;&gt;Cash&lt;/span&gt;&#x27; : p === &quot;cpf&quot; ? &#x27;&lt;span class=&quot;pill cpf&quot;&gt;CPF&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;pill both&quot;&gt;Cash + CPF&lt;/span&gt;&#x27;;
+  const timelineRules = isHdb
+    ? [{ label: &quot;HDB option rules&quot;, url: R.hdbOtp.url, asOf: R.hdbOtp.asOf }, { label: &quot;IRAS stamp duty&quot;, url: R.bsd.url, asOf: R.bsd.asOf }]
+    : [{ label: &quot;IRAS stamp duty&quot;, url: R.bsd.url, asOf: R.bsd.asOf }];
+  $(&quot;timelineCard&quot;).innerHTML = `
+    &lt;h2&gt;When you pay what&lt;/h2&gt;
+    &lt;ul class=&quot;tl&quot;&gt;${items.map(t =&gt; `&lt;li&gt;&lt;span class=&quot;amt&quot;&gt;${fmt(t.amt)}&lt;/span&gt;&lt;div class=&quot;when&quot;&gt;${t.when}&lt;/div&gt;&lt;div class=&quot;what&quot;&gt;${t.what} ${pill(t.pay)}&lt;/div&gt;${t.note ? `&lt;div class=&quot;when&quot;&gt;${t.note}&lt;/div&gt;` : &quot;&quot;}&lt;/li&gt;`).join(&quot;&quot;)}&lt;/ul&gt;
+    &lt;p class=&quot;muted&quot; style=&quot;font-size:.85rem&quot;&gt;${isHdb
+      ? &quot;Dates after exercising assume HDB accepts the resale application about two weeks later. Your actual dates depend on when both sides submit.&quot;
+      : &quot;Private option fees and timings are common practice, not law. Check the dates written in the actual option.&quot;}&lt;/p&gt;
+    ${rulesLine(timelineRules)}`;
+
+  $(&quot;disclaimer&quot;).innerHTML = `&lt;b&gt;This is an estimate, not financial advice.&lt;/b&gt; Rules were last checked on ${R.checkedOn} against the official pages linked above, and they can change at any time. Banks and HDB make the final decision on any loan, and your lawyer or the IRAS calculator gives the final stamp duty. Legal and valuation fees are rough estimates. Not included: ABSD remissions, CPF valuation and lease limits, accrued CPF interest, property tax, renovation, agent fees and new launches bought on a progressive payment schedule.`;
+  $(&quot;asofTop&quot;).textContent = `Rules as of ${R.checkedOn}.`;
+}
+
+// Format money inputs with commas
+[&quot;price&quot;, &quot;income&quot;, &quot;varIncome&quot;, &quot;debts&quot;, &quot;cash&quot;, &quot;cpf&quot;, &quot;legal&quot;, &quot;valuation&quot;].forEach(id =&gt; {
+  $(id).addEventListener(&quot;blur&quot;, e =&gt; { const v = num(e.target.value); e.target.value = v ? v.toLocaleString(&quot;en-SG&quot;) : &quot;&quot;; });
+});
+document.querySelectorAll(&quot;#inputs input, #inputs select&quot;).forEach(el =&gt; {
+  el.addEventListener(&quot;input&quot;, render); el.addEventListener(&quot;change&quot;, render);
+});
+$(&quot;ptype&quot;).addEventListener(&quot;change&quot;, () =&gt; {
+  if ($(&quot;ptype&quot;).value === &quot;hdb&quot; &amp;&amp; num($(&quot;price&quot;).value) === 1500000) $(&quot;price&quot;).value = &quot;650,000&quot;;
+  if ($(&quot;ptype&quot;).value === &quot;hdb&quot; &amp;&amp; num($(&quot;tenure&quot;).value) &gt; 25) $(&quot;tenure&quot;).value = &quot;25&quot;;
+  render();
+});
+{ const t = new Date(); $(&quot;otpDate&quot;).value = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, &quot;0&quot;)}-${String(t.getDate()).padStart(2, &quot;0&quot;)}`; }
+render();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+<iframe id="sell" title="Selling calculator" hidden srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot;&gt;
+&lt;title&gt;What will I walk away with? Singapore home seller estimate&lt;/title&gt;
+&lt;style&gt;
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #16191d; --muted: #5d6670; --line: #e3e6ea;
+    --accent: #0f6e5a; --accent-soft: #e4f3ef; --warn: #9a5b00; --warn-soft: #fff4e0;
+    --bad: #b3261e; --bad-soft: #fde8e6; --good: #1d7a3a; --good-soft: #e6f4ea;
+    --cash: #8a4b00; --cpf: #1b5fa8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111417; --card: #1a1e22; --text: #e9ecef; --muted: #9aa3ad; --line: #2b3137;
+      --accent: #4cc3a5; --accent-soft: #15302a; --warn: #f0b860; --warn-soft: #33270f;
+      --bad: #ff8a80; --bad-soft: #3a1714; --good: #7fd69a; --good-soft: #14301d;
+      --cash: #f0b860; --cpf: #8ab8f0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.45; font-size: 16px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 16px 14px 60px; }
+  h1 { font-size: 1.45rem; margin: 6px 0 4px; }
+  h2 { font-size: 1.1rem; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 14px; font-size: .95rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 14px 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  input, select { width: 100%; font-size: 16px; padding: 10px 11px; border-radius: 10px;
+                  border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  .hint { font-size: .78rem; color: var(--muted); margin-top: 3px; }
+  details summary { cursor: pointer; color: var(--accent); font-weight: 600; margin-top: 6px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 560px) { .tiles { grid-template-columns: 1fr 1fr; } }
+  .tile { background: var(--bg); border-radius: 12px; padding: 12px; border: 1px solid var(--line); }
+  .tile .k { font-size: .78rem; color: var(--muted); }
+  .tile .v { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+  .tile.good { background: var(--good-soft); } .tile.good .v { color: var(--good); }
+  .tile.bad { background: var(--bad-soft); } .tile.bad .v { color: var(--bad); }
+  .verdict { font-size: 1.05rem; font-weight: 600; padding: 12px 14px; border-radius: 12px; margin-bottom: 12px; }
+  .verdict.good { background: var(--good-soft); color: var(--good); }
+  .verdict.bad { background: var(--bad-soft); color: var(--bad); }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  td, th { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  tr.total td { font-weight: 700; border-bottom: none; }
+  .rules { font-size: .78rem; color: var(--muted); margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .rules a { color: var(--accent); }
+  .pill { display: inline-block; font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .pill.cash { color: var(--cash); border: 1px solid var(--cash); }
+  .pill.cpf { color: var(--cpf); border: 1px solid var(--cpf); }
+  .pill.both { color: var(--muted); border: 1px solid var(--muted); }
+  .warn { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 10px 12px; font-size: .9rem; margin: 8px 0; }
+  .bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 8px 0 4px; background: var(--line); }
+  .bar span { display: block; height: 100%; }
+  .legend { font-size: .8rem; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .tl { list-style: none; margin: 0; padding: 0; }
+  .tl li { position: relative; padding: 0 0 16px 22px; border-left: 2px solid var(--line); margin-left: 6px; }
+  .tl li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .tl li::before { content: &quot;&quot;; position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+  .tl .when { font-size: .8rem; color: var(--muted); }
+  .tl .what { font-weight: 600; }
+  .tl .amt { float: right; font-weight: 700; margin-left: 8px; }
+  .disclaimer { font-size: .82rem; color: var(--muted); }
+  .muted { color: var(--muted); }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;wrap&quot;&gt;
+  &lt;h1&gt;What will I walk away with?&lt;/h1&gt;
+  &lt;p class=&quot;sub&quot;&gt;A quick Singapore estimate of what a home seller keeps after paying off the loan, refunding CPF and paying seller&#x27;s stamp duty, and how much an agent would have cost. &lt;span id=&quot;asofTop&quot;&gt;&lt;/span&gt;&lt;/p&gt;
+
+  &lt;div class=&quot;card&quot; id=&quot;inputs&quot;&gt;
+    &lt;h2&gt;About the home&lt;/h2&gt;
+    &lt;div class=&quot;grid&quot;&gt;
+      &lt;div&gt;&lt;label for=&quot;ptype&quot;&gt;Property type&lt;/label&gt;
+        &lt;select id=&quot;ptype&quot;&gt;
+          &lt;option value=&quot;private&quot;&gt;Private property&lt;/option&gt;
+          &lt;option value=&quot;hdb&quot;&gt;HDB flat&lt;/option&gt;
+        &lt;/select&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;price&quot;&gt;Selling price (S$)&lt;/label&gt;&lt;input id=&quot;price&quot; inputmode=&quot;numeric&quot; value=&quot;1,800,000&quot;&gt;
+        &lt;div class=&quot;hint&quot;&gt;Assumes you sell at or above market value.&lt;/div&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;buyDate&quot;&gt;Date you bought it&lt;/label&gt;&lt;input id=&quot;buyDate&quot; type=&quot;date&quot; value=&quot;2019-06-01&quot;&gt;
+        &lt;div class=&quot;hint&quot;&gt;The date you got or accepted the option to buy. Used for seller&#x27;s stamp duty and CPF interest.&lt;/div&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;sellDate&quot;&gt;Date you sell&lt;/label&gt;&lt;input id=&quot;sellDate&quot; type=&quot;date&quot;&gt;
+        &lt;div class=&quot;hint&quot;&gt;The date you grant the option to your buyer.&lt;/div&gt;&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;h2 style=&quot;margin-top:18px&quot;&gt;About the loan&lt;/h2&gt;
+    &lt;div class=&quot;grid&quot;&gt;
+      &lt;div&gt;&lt;label for=&quot;loan&quot;&gt;Outstanding loan (S$)&lt;/label&gt;&lt;input id=&quot;loan&quot; inputmode=&quot;numeric&quot; value=&quot;600,000&quot;&gt;
+        &lt;div class=&quot;hint&quot;&gt;Your bank or HDB can tell you the exact redemption amount.&lt;/div&gt;&lt;/div&gt;
+      &lt;div id=&quot;loanTypeWrap&quot;&gt;&lt;label for=&quot;loanType&quot;&gt;Loan from&lt;/label&gt;
+        &lt;select id=&quot;loanType&quot;&gt;
+          &lt;option value=&quot;bank&quot;&gt;Bank loan&lt;/option&gt;
+          &lt;option value=&quot;hdb&quot;&gt;HDB housing loan&lt;/option&gt;
+          &lt;option value=&quot;none&quot;&gt;No loan&lt;/option&gt;
+        &lt;/select&gt;&lt;/div&gt;
+      &lt;div id=&quot;penaltyWrap&quot;&gt;&lt;label for=&quot;penalty&quot;&gt;Early repayment penalty (% of loan)&lt;/label&gt;&lt;input id=&quot;penalty&quot; inputmode=&quot;decimal&quot; value=&quot;0&quot;&gt;
+        &lt;div class=&quot;hint&quot;&gt;Only if your bank loan is still in its lock-in period. Often 1.5%. Check your loan letter.&lt;/div&gt;&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;h2 style=&quot;margin-top:18px&quot;&gt;CPF used for this home&lt;/h2&gt;
+    &lt;div class=&quot;grid&quot;&gt;
+      &lt;div&gt;&lt;label for=&quot;owners&quot;&gt;Owners who used CPF&lt;/label&gt;
+        &lt;select id=&quot;owners&quot;&gt;&lt;option value=&quot;1&quot;&gt;1&lt;/option&gt;&lt;option value=&quot;2&quot; selected&gt;2&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;dp1&quot;&gt;Owner 1: CPF for downpayment, stamp duty and fees (S$)&lt;/label&gt;&lt;input id=&quot;dp1&quot; inputmode=&quot;numeric&quot; value=&quot;150,000&quot;&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;mi1&quot;&gt;Owner 1: CPF for monthly instalments so far (S$)&lt;/label&gt;&lt;input id=&quot;mi1&quot; inputmode=&quot;numeric&quot; value=&quot;120,000&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;o2&quot;&gt;&lt;label for=&quot;dp2&quot;&gt;Owner 2: CPF for downpayment, stamp duty and fees (S$)&lt;/label&gt;&lt;input id=&quot;dp2&quot; inputmode=&quot;numeric&quot; value=&quot;100,000&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;o2&quot;&gt;&lt;label for=&quot;mi2&quot;&gt;Owner 2: CPF for monthly instalments so far (S$)&lt;/label&gt;&lt;input id=&quot;mi2&quot; inputmode=&quot;numeric&quot; value=&quot;80,000&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;details&gt;
+      &lt;summary&gt;I know the exact CPF figures&lt;/summary&gt;
+      &lt;div class=&quot;hint&quot; style=&quot;margin:6px 0 10px&quot;&gt;Your CPF home ownership dashboard shows the accrued interest. If you fill it in here, it replaces the estimate.&lt;/div&gt;
+      &lt;div class=&quot;grid&quot;&gt;
+        &lt;div&gt;&lt;label for=&quot;ai1&quot;&gt;Owner 1: accrued interest (S$)&lt;/label&gt;&lt;input id=&quot;ai1&quot; inputmode=&quot;numeric&quot; value=&quot;&quot;&gt;&lt;/div&gt;
+        &lt;div class=&quot;o2&quot;&gt;&lt;label for=&quot;ai2&quot;&gt;Owner 2: accrued interest (S$)&lt;/label&gt;&lt;input id=&quot;ai2&quot; inputmode=&quot;numeric&quot; value=&quot;&quot;&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/details&gt;
+    &lt;details&gt;
+      &lt;summary&gt;Selling costs&lt;/summary&gt;
+      &lt;div class=&quot;grid&quot; style=&quot;margin-top:10px&quot;&gt;
+        &lt;div&gt;&lt;label for=&quot;legal&quot;&gt;Legal fees (S$, estimate)&lt;/label&gt;&lt;input id=&quot;legal&quot; inputmode=&quot;numeric&quot; value=&quot;&quot;&gt;
+          &lt;div class=&quot;hint&quot;&gt;Leave blank for a rough default.&lt;/div&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;label for=&quot;comm&quot;&gt;Agent commission you&#x27;d pay (% before GST)&lt;/label&gt;&lt;input id=&quot;comm&quot; inputmode=&quot;decimal&quot; value=&quot;2&quot;&gt;
+          &lt;div class=&quot;hint&quot;&gt;For the comparison only. Commission is not fixed and can be negotiated.&lt;/div&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/details&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;card&quot; id=&quot;summary&quot;&gt;&lt;/div&gt;
+  &lt;div id=&quot;warnings&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;card&quot; id=&quot;breakCard&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;card&quot; id=&quot;cpfCard&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;card&quot; id=&quot;ssdCard&quot;&gt;&lt;/div&gt;
+
+  &lt;div class=&quot;card disclaimer&quot; id=&quot;disclaimer&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+/* ===================== RULES CONFIG =====================
+   Update the values and the &quot;asOf&quot; dates here when the
+   rules change. Everything below this block reads from it.
+   ======================================================== */
+const RULES = {
+  checkedOn: &quot;18 Dec 2026&quot;,            // date these rules were last checked against official pages
+
+  // Seller&#x27;s stamp duty (residential). Rate applies to the higher of price or market value.
+  // Each schedule: purchases from `from` (inclusive) to `to` (inclusive, blank = no end).
+  // `rates[k]` = rate when held up to (k+1) years; held longer than the list = 0%.
+  ssd: {
+    schedules: [
+      { from: &quot;2025-07-04&quot;, to: &quot;&quot;,           rates: [0.16, 0.12, 0.08, 0.04] },
+      { from: &quot;2017-03-11&quot;, to: &quot;2025-07-03&quot;, rates: [0.12, 0.08, 0.04] },
+      { from: &quot;2011-01-14&quot;, to: &quot;2017-03-10&quot;, rates: [0.16, 0.12, 0.08, 0.04] }
+    ],
+    url: &quot;https://www.iras.gov.sg/taxes/stamp-duty/for-property/selling-or-disposing-property/seller%27s-stamp-duty-(ssd)-for-residential-property&quot;,
+    mofUrl: &quot;https://www.mof.gov.sg/news-resources/newsroom/extension-of-the-holding-period-of-seller-s-stamp-duty-ssd-and-higher-ssd-rates-for-residential-properties/&quot;,
+    asOf: &quot;rates for homes bought from 4 Jul 2025&quot;
+  },
+
+  // HDB flats: minimum occupation period before you can sell. Longer than the SSD holding
+  // period, so SSD does not affect HDB flats in practice (MOF, Jul 2025).
+  hdbMopYears: 5,
+
+  // CPF refund: principal used + accrued interest at the OA rate, back to the owner&#x27;s CPF.
+  // If you sell at market value and the money left after the loan is not enough,
+  // you do not top up the shortfall in cash.
+  cpf: {
+    oaRate: 0.025,                     // accrued interest rate, % a year, compounded monthly
+    url: &quot;https://www.cpf.gov.sg/service/article/how-much-do-i-need-to-refund-to-my-cpf-account-when-selling-transferring-my-property&quot;,
+    proceedsUrl: &quot;https://www.cpf.gov.sg/member/infohub/educational-resources/sales-proceeds-after-selling-your-home&quot;,
+    asOf: &quot;principal plus accrued interest&quot;
+  },
+
+  // Agent commission: not fixed by law, negotiable. GST only if the agency is GST-registered.
+  agent: {
+    gst: 0.09,
+    url: &quot;https://www.cea.gov.sg/consumers/engaging-a-property-agent/what-to-take-note-of-when-engaging-a-property-agent/&quot;,
+    asOf: &quot;commission is negotiable&quot;
+  },
+
+  // Rough legal fee defaults for the seller (common practice, not law)
+  legalDefault: { private: 2500, hdb: 1800 }
+};
+/* ===================== END OF RULES CONFIG ===================== */
+
+const $ = id =&gt; document.getElementById(id);
+const num = v =&gt; { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, &quot;&quot;)); return isNaN(n) ? 0 : n; };
+const fmt = n =&gt; (n &lt; 0 ? &quot;-S$&quot; : &quot;S$&quot;) + Math.round(Math.abs(n)).toLocaleString(&quot;en-SG&quot;);
+const pct = n =&gt; (Math.round(n * 1000) / 10) + &quot;%&quot;;
+const D = s =&gt; new Date(s + &quot;T00:00:00&quot;);
+function fdate(d) { return d.toLocaleDateString(&quot;en-SG&quot;, { day: &quot;numeric&quot;, month: &quot;short&quot;, year: &quot;numeric&quot; }); }
+function rulesLine(parts) {
+  return `&lt;div class=&quot;rules&quot;&gt;Rules as of ${RULES.checkedOn}: ` + parts.map(p =&gt; `&lt;a href=&quot;${p.url}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;${p.label}&lt;/a&gt; (${p.asOf})`).join(&quot;; &quot;) + &quot;.&lt;/div&gt;&quot;;
+}
+function addYears(d, n) { const x = new Date(d); x.setFullYear(x.getFullYear() + n); return x; }
+
+// Full months between two dates
+function monthsBetween(a, b) {
+  let m = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
+  if (b.getDate() &lt; a.getDate()) m -= 1;
+  return Math.max(0, m);
+}
+
+// Seller&#x27;s stamp duty: rate and which holding-period band applies
+function ssd(price, buy, sell) {
+  const sched = RULES.ssd.schedules.find(s =&gt; buy &gt;= D(s.from) &amp;&amp; (!s.to || buy &lt;= D(s.to)));
+  if (!sched) return { rate: 0, band: null, sched: null, freeFrom: null };
+  let band = null;
+  for (let k = 0; k &lt; sched.rates.length; k++) {
+    if (sell &lt;= addYears(buy, k + 1)) { band = k; break; }
+  }
+  const rate = band === null ? 0 : sched.rates[band];
+  return { rate, band, sched, duty: price * rate, freeFrom: addYears(buy, sched.rates.length) };
+}
+
+// CPF accrued interest estimate: lump sum used at purchase, plus instalments spread evenly since then
+function accrued(lump, instalments, months) {
+  const r = RULES.cpf.oaRate / 12;
+  if (months &lt;= 0) return 0;
+  const lumpInt = lump * (Math.pow(1 + r, months) - 1);
+  const m = instalments / months;
+  const instInt = m * (Math.pow(1 + r, months) - 1) / r - instalments;
+  return lumpInt + instInt;
+}
+
+function readInputs() {
+  const g = id =&gt; num($(id).value);
+  return {
+    ptype: $(&quot;ptype&quot;).value, price: g(&quot;price&quot;), loan: g(&quot;loan&quot;), loanType: $(&quot;loanType&quot;).value,
+    penaltyPct: g(&quot;penalty&quot;) / 100, buy: $(&quot;buyDate&quot;).value ? D($(&quot;buyDate&quot;).value) : new Date(),
+    sell: $(&quot;sellDate&quot;).value ? D($(&quot;sellDate&quot;).value) : new Date(), owners: +$(&quot;owners&quot;).value,
+    dp: [g(&quot;dp1&quot;), g(&quot;dp2&quot;)], mi: [g(&quot;mi1&quot;), g(&quot;mi2&quot;)],
+    ai: [$(&quot;ai1&quot;).value.trim() === &quot;&quot; ? null : g(&quot;ai1&quot;), $(&quot;ai2&quot;).value.trim() === &quot;&quot; ? null : g(&quot;ai2&quot;)],
+    legal: $(&quot;legal&quot;).value.trim() === &quot;&quot; ? null : g(&quot;legal&quot;), comm: g(&quot;comm&quot;) / 100
+  };
+}
+
+function compute(i) {
+  const R = RULES, o = { warnings: [] };
+  const isHdb = i.ptype === &quot;hdb&quot;;
+  o.loanPay = i.loanType === &quot;none&quot; ? 0 : i.loan;
+  o.penalty = i.loanType === &quot;bank&quot; ? i.loan * i.penaltyPct : 0;
+  o.months = monthsBetween(i.buy, i.sell);
+
+  if (isHdb) {
+    o.ssd = { rate: 0, band: null, duty: 0 };
+    const mopEnd = addYears(i.buy, R.hdbMopYears);
+    if (i.sell &lt; mopEnd) o.warnings.push(`Most HDB flats can only be sold after the ${R.hdbMopYears}-year minimum occupation period. Based on your dates, that is about ${fdate(mopEnd)}. Some flats have a longer one.`);
+  } else {
+    o.ssd = ssd(i.price, i.buy, i.sell);
+  }
+  o.legal = i.legal === null ? R.legalDefault[isHdb ? &quot;hdb&quot; : &quot;private&quot;] : i.legal;
+
+  o.net = i.price - o.loanPay - o.penalty - o.ssd.duty - o.legal;   // money left before CPF refund
+
+  o.owner = [];
+  for (let k = 0; k &lt; i.owners; k++) {
+    const principal = i.dp[k] + i.mi[k];
+    const est = accrued(i.dp[k], i.mi[k], o.months);
+    const interest = i.ai[k] === null ? est : i.ai[k];
+    o.owner.push({ principal, interest, estimated: i.ai[k] === null, due: principal + interest });
+  }
+  o.cpfDue = o.owner.reduce((s, x) =&gt; s + x.due, 0);
+  o.cpfBack = Math.max(0, Math.min(o.cpfDue, o.net));
+  o.cpfShort = o.cpfDue - o.cpfBack;
+  o.owner.forEach(x =&gt; { x.back = o.cpfDue &gt; 0 ? o.cpfBack * x.due / o.cpfDue : 0; });
+  o.cash = Math.max(0, o.net - o.cpfBack);
+  o.total = o.cash + o.cpfBack;
+  o.agentFee = i.price * i.comm * (1 + R.agent.gst);
+
+  if (o.net &lt; 0) o.warnings.push(&quot;The selling price does not cover the loan and selling costs. You would need to pay the difference in cash to complete the sale.&quot;);
+  else if (o.cpfShort &gt; 0) o.warnings.push(`The money left after the loan is ${fmt(o.cpfShort)} short of the full CPF refund. If you sell at market value, you do not have to top this up in cash.`);
+  if (i.loanType === &quot;bank&quot; &amp;&amp; i.penaltyPct === 0) o.warnings.push(&quot;If your bank loan is still in its lock-in period, add the early repayment penalty under About the loan.&quot;);
+  return o;
+}
+
+function render() {
+  const i = readInputs();
+  const isHdb = i.ptype === &quot;hdb&quot;;
+  document.querySelectorAll(&quot;.o2&quot;).forEach(el =&gt; el.style.display = i.owners === 2 ? &quot;&quot; : &quot;none&quot;);
+  $(&quot;penaltyWrap&quot;).style.display = i.loanType === &quot;bank&quot; ? &quot;&quot; : &quot;none&quot;;
+  const o = compute(i);
+  const R = RULES;
+
+  const pos = o.net &gt;= 0;
+  $(&quot;summary&quot;).innerHTML = `
+    &lt;div class=&quot;verdict ${pos ? &quot;good&quot; : &quot;bad&quot;}&quot;&gt;${pos
+      ? `You walk away with about ${fmt(o.total)}: ${fmt(o.cash)} in cash and ${fmt(o.cpfBack)} back in CPF.`
+      : `This sale leaves you about ${fmt(-o.net)} short after the loan and costs.`}&lt;/div&gt;
+    &lt;div class=&quot;tiles&quot;&gt;
+      &lt;div class=&quot;tile good&quot;&gt;&lt;div class=&quot;k&quot;&gt;Cash in hand&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;${fmt(o.cash)}&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;tile&quot;&gt;&lt;div class=&quot;k&quot;&gt;Back to CPF&lt;/div&gt;&lt;div class=&quot;v&quot; style=&quot;color:var(--cpf)&quot;&gt;${fmt(o.cpfBack)}&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;tile&quot;&gt;&lt;div class=&quot;k&quot;&gt;Seller&#x27;s stamp duty&lt;/div&gt;&lt;div class=&quot;v&quot;&gt;${fmt(o.ssd.duty)}&lt;/div&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;warn&quot; style=&quot;margin-top:14px;background:var(--accent-soft);color:var(--text)&quot;&gt;
+      An agent at ${pct(i.comm)} plus GST would have cost you about &lt;b&gt;${fmt(o.agentFee)}&lt;/b&gt;. Sell it yourself and you keep that.
+      &lt;div style=&quot;margin-top:10px&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;listBtn&quot; style=&quot;font-size:16px;padding:10px 16px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-weight:700;cursor:pointer&quot;&gt;List it yourself&lt;/button&gt;
+      &lt;span class=&quot;muted&quot; id=&quot;listNote&quot; style=&quot;font-size:.82rem;margin-left:8px&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    ${rulesLine([{ label: &quot;CEA on commission&quot;, url: R.agent.url, asOf: R.agent.asOf }])}`;
+  $(&quot;listBtn&quot;).addEventListener(&quot;click&quot;, () =&gt; { $(&quot;listNote&quot;).textContent = &quot;Listing is coming soon.&quot;; });
+
+  $(&quot;warnings&quot;).innerHTML = o.warnings.map(w =&gt; `&lt;div class=&quot;warn&quot;&gt;${w}&lt;/div&gt;`).join(&quot;&quot;);
+
+  const row = (k, v, cls) =&gt; `&lt;tr${cls ? ` class=&quot;${cls}&quot;` : &quot;&quot;}&gt;&lt;td&gt;${k}&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${v}&lt;/td&gt;&lt;/tr&gt;`;
+  $(&quot;breakCard&quot;).innerHTML = `
+    &lt;h2&gt;Where the money goes&lt;/h2&gt;
+    &lt;table&gt;
+      ${row(&quot;Selling price&quot;, fmt(i.price))}
+      ${row(i.loanType === &quot;hdb&quot; ? &quot;Pay off HDB loan&quot; : &quot;Pay off bank loan&quot;, fmt(-o.loanPay))}
+      ${o.penalty ? row(&quot;Early repayment penalty&quot;, fmt(-o.penalty)) : &quot;&quot;}
+      ${row(&quot;Seller&#x27;s stamp duty&quot;, fmt(-o.ssd.duty))}
+      ${row(`Legal fees${i.legal === null ? &quot; (rough default)&quot; : &quot;&quot;}`, fmt(-o.legal))}
+      ${row(&quot;Left before CPF refund&quot;, fmt(o.net), &quot;total&quot;)}
+      ${row(&quot;Refund to CPF&quot;, fmt(-o.cpfBack))}
+      ${row(&quot;Cash to you&quot;, fmt(o.cash), &quot;total&quot;)}
+    &lt;/table&gt;
+    &lt;p class=&quot;muted&quot; style=&quot;font-size:.85rem&quot;&gt;No agent commission is included, since this assumes you sell it yourself. Any cash option fee the buyer paid you is part of the selling price.&lt;/p&gt;`;
+
+  const ownerRows = o.owner.map((x, k) =&gt; `
+    &lt;tr&gt;&lt;td&gt;Owner ${k + 1}&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${fmt(x.principal)}&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${fmt(x.interest)}${x.estimated ? &quot;*&quot; : &quot;&quot;}&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&lt;b&gt;${fmt(x.back)}&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;`).join(&quot;&quot;);
+  $(&quot;cpfCard&quot;).innerHTML = o.owner.length ? `
+    &lt;h2&gt;CPF going back to each owner&lt;/h2&gt;
+    &lt;table&gt;
+      &lt;tr&gt;&lt;th&gt;Owner&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;CPF used&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Interest&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Refunded&lt;/th&gt;&lt;/tr&gt;
+      ${ownerRows}
+    &lt;/table&gt;
+    &lt;p class=&quot;muted&quot; style=&quot;font-size:.85rem&quot;&gt;${o.owner.some(x =&gt; x.estimated) ? `* Estimated at ${pct(R.cpf.oaRate)} a year over ${Math.floor(o.months / 12)} years ${o.months % 12} months, with the downpayment used at purchase and instalments spread evenly since. Your CPF dashboard has the exact figure. ` : &quot;&quot;}This money goes back to your CPF, not to you in cash. Under 55, it goes to your Ordinary Account. From 55, it first tops up your Retirement Account.&lt;/p&gt;
+    ${rulesLine([{ label: &quot;CPF refund&quot;, url: R.cpf.url, asOf: R.cpf.asOf }, { label: &quot;CPF sale proceeds&quot;, url: R.cpf.proceedsUrl, asOf: &quot;no cash top-up at market value&quot; }])}`
+    : `&lt;h2&gt;CPF going back&lt;/h2&gt;&lt;p class=&quot;muted&quot;&gt;No CPF used, so nothing goes back to CPF.&lt;/p&gt;`;
+
+  let ssdText;
+  if (isHdb) ssdText = `HDB flats don&#x27;t pay seller&#x27;s stamp duty in practice, because the minimum occupation period of ${R.hdbMopYears} years is longer than the stamp duty holding period.`;
+  else if (!o.ssd.sched) ssdText = &quot;No seller&#x27;s stamp duty for a home bought before 14 Jan 2011.&quot;;
+  else if (o.ssd.band === null) ssdText = `No seller&#x27;s stamp duty. You have held it past ${o.ssd.sched.rates.length} years (from ${fdate(o.ssd.freeFrom)}).`;
+  else ssdText = `You are selling within year ${o.ssd.band + 1} of owning it, so seller&#x27;s stamp duty is ${pct(o.ssd.rate)} of the price. It drops to zero from ${fdate(o.ssd.freeFrom)}. Duty is on the price or market value, whichever is higher, and is due within 14 days of the sale.`;
+  const schedRows = !isHdb &amp;&amp; o.ssd.sched ? `&lt;table style=&quot;margin-top:8px&quot;&gt;&lt;tr&gt;&lt;th&gt;Held for&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Rate&lt;/th&gt;&lt;/tr&gt;${o.ssd.sched.rates.map((r, k) =&gt; `&lt;tr${k === o.ssd.band ? &#x27; class=&quot;total&quot;&#x27; : &quot;&quot;}&gt;&lt;td&gt;${k === 0 ? &quot;Up to 1 year&quot; : `More than ${k}, up to ${k + 1} years`}&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${pct(r)}&lt;/td&gt;&lt;/tr&gt;`).join(&quot;&quot;)}&lt;tr&gt;&lt;td&gt;Longer&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;0%&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;` : &quot;&quot;;
+  $(&quot;ssdCard&quot;).innerHTML = `
+    &lt;h2&gt;Seller&#x27;s stamp duty&lt;/h2&gt;
+    &lt;p&gt;${ssdText}&lt;/p&gt;${schedRows}
+    ${rulesLine([{ label: &quot;IRAS SSD&quot;, url: R.ssd.url, asOf: R.ssd.asOf }, { label: &quot;MOF Jul 2025 change&quot;, url: R.ssd.mofUrl, asOf: &quot;4-year holding period&quot; }])}`;
+
+  $(&quot;disclaimer&quot;).innerHTML = `&lt;b&gt;This is an estimate, not financial advice.&lt;/b&gt; Rules were last checked on ${R.checkedOn} against the official pages linked above, and they can change at any time. Your bank or HDB gives the exact loan redemption amount, CPF gives the exact refund, and your lawyer or IRAS confirms the stamp duty. Not included: property tax and other bills to the date of sale, a resale levy on your next HDB flat, the pledged amount for owners 55 and above, CPF used before 2013 by owners already 55 then. Singapore has no capital gains tax on a normal home sale.`;
+  $(&quot;asofTop&quot;).textContent = `Rules as of ${R.checkedOn}.`;
+}
+
+[&quot;price&quot;, &quot;loan&quot;, &quot;dp1&quot;, &quot;mi1&quot;, &quot;dp2&quot;, &quot;mi2&quot;, &quot;ai1&quot;, &quot;ai2&quot;, &quot;legal&quot;].forEach(id =&gt; {
+  $(id).addEventListener(&quot;blur&quot;, e =&gt; { const v = num(e.target.value); e.target.value = e.target.value.trim() === &quot;&quot; ? &quot;&quot; : v.toLocaleString(&quot;en-SG&quot;); });
+});
+document.querySelectorAll(&quot;#inputs input, #inputs select&quot;).forEach(el =&gt; {
+  el.addEventListener(&quot;input&quot;, render); el.addEventListener(&quot;change&quot;, render);
+});
+$(&quot;ptype&quot;).addEventListener(&quot;change&quot;, () =&gt; {
+  if ($(&quot;ptype&quot;).value === &quot;hdb&quot;) {
+    if (num($(&quot;price&quot;).value) === 1800000) $(&quot;price&quot;).value = &quot;650,000&quot;;
+    if (num($(&quot;loan&quot;).value) === 600000) $(&quot;loan&quot;).value = &quot;150,000&quot;;
+    if ($(&quot;loanType&quot;).value === &quot;bank&quot;) $(&quot;loanType&quot;).value = &quot;hdb&quot;;
+    if (num($(&quot;dp1&quot;).value) === 150000) { $(&quot;dp1&quot;).value = &quot;60,000&quot;; $(&quot;mi1&quot;).value = &quot;90,000&quot;; $(&quot;dp2&quot;).value = &quot;40,000&quot;; $(&quot;mi2&quot;).value = &quot;60,000&quot;; }
+  }
+  render();
+});
+{ const t = new Date(); $(&quot;sellDate&quot;).value = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, &quot;0&quot;)}-${String(t.getDate()).padStart(2, &quot;0&quot;)}`; }
+render();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
 <script>
 /* Where each calculator lives, relative to this page. Edit the standalone files;
    this page always shows the latest version of each. */
-const PAGES = { buy: "buy.html", sell: "sell.html" };
+const PAGES = { buy: "../property-affordability/index.html", sell: "../seller-proceeds/index.html" };
 const frames = { buy: document.getElementById("buy"), sell: document.getElementById("sell") };
 const tabs = { buy: document.getElementById("tabBuy"), sell: document.getElementById("tabSell") };
 function fit(f) {
@@ -60,7 +957,7 @@ for (const f of Object.values(frames)) {
     try { new ResizeObserver(() => fit(f)).observe(f.contentDocument.body); } catch (e) {}
   });
 }
-for (const k of ["buy", "sell"]) frames[k].src = PAGES[k];
+/* offline: both calculators are built into this file */
 setInterval(() => { for (const f of Object.values(frames)) if (!f.hidden) fit(f); }, 700);
 show(location.hash === "#sell" ? "sell" : "buy", false);
 </script>
