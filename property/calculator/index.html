@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Singapore property calculators: buying or selling</title>
+<meta name="claude:search" content="Two Singapore property calculators on one page with a Buying and Selling switch. Buying works out stamp duty, loan limit, cash and CPF needed and a payment timeline. Selling works out cash and CPF a seller walks away with after the loan, CPF refund and seller's stamp duty, and the agent fee saved.">
+<style>
+  :root { --bg: #f6f7f9; --card: #ffffff; --text: #16191d; --muted: #5d6670; --line: #e3e6ea; --accent: #0f6e5a; --accent-soft: #e4f3ef; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111417; --card: #1a1e22; --text: #e9ecef; --muted: #9aa3ad; --line: #2b3137; --accent: #4cc3a5; --accent-soft: #15302a; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .top { padding-top: max(16px, env(safe-area-inset-top)); max-width: 860px; margin: 0 auto; padding-left: 14px; padding-right: 14px; }
+  .top h1 { font-size: 1.2rem; margin: 4px 0 2px; }
+  .top p { color: var(--muted); margin: 0 0 12px; font-size: .92rem; }
+  .switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 14px; padding: 6px; position: sticky; top: 6px; z-index: 5; }
+  .switch button { font-size: 1.05rem; font-weight: 700; padding: 12px 8px; border-radius: 10px; border: none;
+    background: transparent; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .switch button[aria-selected="true"] { background: var(--accent); color: #fff; }
+  .switch small { display: block; font-weight: 500; font-size: .78rem; opacity: .9; }
+  iframe { display: block; width: 100%; border: 0; min-height: 600px; background: var(--bg); }
+  iframe[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Singapore property calculators</h1>
+  <p>Pick what you're doing, and the matching calculator opens below.</p>
+  <div class="switch" role="tablist">
+    <button type="button" role="tab" id="tabBuy" aria-selected="true">Buying<small>Can I afford it?</small></button>
+    <button type="button" role="tab" id="tabSell" aria-selected="false">Selling<small>What do I walk away with?</small></button>
+  </div>
+</div>
+<iframe id="buy" title="Buying calculator"></iframe>
+<iframe id="sell" title="Selling calculator" hidden></iframe>
+<script>
+/* Where each calculator lives, relative to this page. Edit the standalone files;
+   this page always shows the latest version of each. */
+const PAGES = { buy: "buy.html", sell: "sell.html" };
+const frames = { buy: document.getElementById("buy"), sell: document.getElementById("sell") };
+const tabs = { buy: document.getElementById("tabBuy"), sell: document.getElementById("tabSell") };
+function fit(f) {
+  try { const d = f.contentDocument; if (d && d.body) f.style.height = d.documentElement.scrollHeight + "px"; } catch (e) {}
+}
+function show(which, scroll) {
+  for (const k of ["buy", "sell"]) { frames[k].hidden = k !== which; tabs[k].setAttribute("aria-selected", k === which); }
+  fit(frames[which]);
+  if (location.hash !== "#" + which) history.replaceState(null, "", "#" + which);
+  if (scroll) window.scrollTo({ top: 0 });
+}
+tabs.buy.addEventListener("click", () => show("buy", true));
+tabs.sell.addEventListener("click", () => show("sell", true));
+for (const f of Object.values(frames)) {
+  f.addEventListener("load", () => {
+    fit(f);
+    try { new ResizeObserver(() => fit(f)).observe(f.contentDocument.body); } catch (e) {}
+  });
+}
+for (const k of ["buy", "sell"]) frames[k].src = PAGES[k];
+setInterval(() => { for (const f of Object.values(frames)) if (!f.hidden) fit(f); }, 700);
+show(location.hash === "#sell" ? "sell" : "buy", false);
+</script>
+</body>
+</html>
