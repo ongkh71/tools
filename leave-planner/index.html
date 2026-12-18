@@ -116,14 +116,32 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
 th{font-size:13px;color:var(--mute)}
 footer{color:var(--mute);font-size:14px;padding-bottom:32px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.ev li{grid-template-columns:minmax(0,1fr);gap:2px}}
+.yr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
+.yr .l{font-weight:700;color:var(--headink);margin-right:4px}
+.yr button{font:inherit;font-weight:700;font-size:15px;min-height:40px;padding:4px 16px;border-radius:999px;border:1px solid var(--headline);background:transparent;color:var(--headink);cursor:pointer}
+.yr button[aria-pressed=true]{background:var(--selbg);color:var(--selink);border-color:var(--selbg)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0a100;margin-left:6px;vertical-align:2px}
+.yrnote{font-size:14px;color:var(--headmute);margin:-4px 0 14px}.yrnote .dot{margin:0 4px 0 0}
+.combo input{padding-right:62px}
+.combo input::-webkit-search-cancel-button{display:none}
+.combo .drop{position:absolute;right:6px;top:6px;bottom:6px;width:48px;border:0;border-radius:10px;background:var(--sea2);color:#10202c;font:inherit;font-size:20px;cursor:pointer}
+.plist{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;margin:0;padding:6px;list-style:none;background:#fff;color:#10202c;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(16,32,44,.18);max-height:min(60vh,420px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.plist[hidden]{display:none}
+.plist li{padding:9px 12px;border-radius:10px;cursor:pointer;line-height:1.3}
+.plist li b{font-weight:600}
+.plist li small{display:block;color:#5b6b77;font-size:13px}
+.plist li[aria-selected=true],.plist li:hover{background:#e3f1f8}
+.plist li.none{cursor:default;color:#5b6b77}.plist li.none:hover{background:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="top band">
   <div class="wrap">
-    <h1>Leave planner 2027</h1>
-    <p>Find the 2027 dates that need the fewest leave days from Singapore.</p>
+    <h1 id="ttl">Leave planner 2027</h1>
+    <p id="sub">Find the 2027 dates that need the fewest leave days from Singapore.</p>
+    <div class="yr" id="years" role="group" aria-label="Year"></div>
+    <p class="yrnote" id="yrNote" hidden></p>
     <div class="mode" role="group" aria-label="Start with">
       <button id="mWhere" aria-pressed="true">Where to?</button>
       <button id="mWhen" aria-pressed="false">When?</button>
@@ -134,11 +152,14 @@ footer{color:var(--mute);font-size:14px;padding-bottom:32px}
 <section class="ask band" aria-label="Your trip">
   <div class="wrap">
     <div id="whereBox">
-      <div class="searchbox"><input id="q" type="search" placeholder="Type a place, e.g. Japan, Bali, Xinjiang" aria-label="Where to?" autocomplete="off"></div>
-      <div class="chips" id="places"></div>
+      <div class="searchbox combo">
+        <input id="q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="plist" placeholder="Type a place, e.g. Japan, London, Bali" aria-label="Where to?" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go">
+        <button id="qBtn" class="drop" type="button" aria-label="Show all places, A to Z" aria-controls="plist" aria-expanded="false">▾</button>
+        <ul id="plist" class="plist" role="listbox" aria-label="Places" hidden></ul>
+      </div>
     </div>
     <div id="datesBox" hidden>
-      <div class="datebox"><label for="start">First day</label><input id="start" type="date" min="2027-01-01" max="2027-12-31"></div>
+      <div class="datebox"><label for="start">First day</label><input id="start" type="date"></div>
     </div>
     <div id="whenBox" hidden>
       <div class="months" id="months"></div>
@@ -156,166 +177,327 @@ footer{color:var(--mute);font-size:14px;padding-bottom:32px}
     <div class="in">
       <label class="tog"><input type="checkbox" id="hideAvoid"> Skip crowded dates (Chinese New Year, Golden Week and the like)</label>
       <label class="tog"><input type="checkbox" id="lieu"> My employer gives a day off in lieu for Saturday holidays</label>
-      <p class="small">Chinese New Year (6 Feb), Labour Day (1 May) and Christmas (25 Dec) fall on a Saturday in 2027.</p>
+      <p class="small" id="satNote"></p>
       <label class="tog"><input type="checkbox" id="afterWork"> I fly out after work on the first day</label>
     </div>
   </details>
   <details class="more">
-    <summary>Singapore public holidays 2027</summary>
+    <summary id="holTitle">Singapore public holidays</summary>
     <div class="in">
       <table class="stack"><thead><tr><th>Date</th><th>Day</th><th>Holiday</th><th>For leave</th></tr></thead><tbody id="holBody"></tbody></table>
-      <p class="small">Source: MOM, Public Holidays for 2027. School holidays: 13 to 21 Mar, 29 May to 27 Jun, 4 to 12 Sep and 20 Nov to 31 Dec (MOE), when flights carry more families.</p>
+      <p class="small" id="holSrc"></p>
     </div>
   </details>
   <details class="more">
     <summary>How the dates are worked out, and sources</summary>
     <div class="in">
-      <p>A trip runs from the day you fly out to the day you fly home. Leave days are the weekdays in it that are not Singapore public holidays. The planner tries every start date in 2027 for each length in the range you pick and puts the fewest leave days first. Dates to avoid go last, the longer trip comes first when two tie, picks stay at least 10 days apart, and dates less than four weeks away are skipped.</p>
+      <p>A trip runs from the day you fly out to the day you fly home. Leave days are the weekdays in it that are not Singapore public holidays. The planner tries every start date in the year you pick for each length in the range you pick and puts the fewest leave days first. Dates to avoid go last, the longer trip comes first when two tie, picks stay at least 10 days apart, and dates less than four weeks away are skipped.</p>
       <p>Each pick is checked against that place's holidays and busy periods, and China's big holidays for trips within Asia. For places in China, only dates in that place's best season are shown when there are any. Dates marked unconfirmed were not published when this was checked.</p>
-      <p class="small">Sources: MOM, MOE, China State Council notice of 5 Nov 2026, Indonesia Cabinet Secretariat, Malay Mail, Time Out Bangkok, Vietnam Briefing, Cambodianess, HK Labour Department, Korea JoongAng Daily, Nippon.com, Sapporo tourism events, Melbourne Park, 1News. Best seasons for places in China: Travel China Guide, China Highlights and China for Travelers; they are guides, not guarantees. Flight times from Singapore: Flightsfrom.com route pages. Checked 17 December 2026.</p>
+      <p class="small">Sources: MOM, MOE, China State Council notice of 5 Nov 2026, Indonesia Cabinet Secretariat, Malay Mail, Time Out Bangkok, Vietnam Briefing, Cambodianess, HK Labour Department, Korea JoongAng Daily, Nippon.com, Sapporo tourism events, Melbourne Park, 1News. Best seasons for places in China: Travel China Guide, China Highlights and China for Travelers; they are guides, not guarantees. Flight times from Singapore: Flightsfrom.com route pages. Checked 17 December 2026. The places added on 18 December 2026 (the European countries, the Philippines, the Maldives and Turkey) have approximate flight times and seasons from general travel knowledge; check before you book. 2028: not official; fixed-date holidays are certain, and the lunar, Islamic and Hindu holidays are estimates checked against public projections on 18 December 2026.</p>
     </div>
   </details>
 </div></main>
-<footer class="band"><div class="wrap">Holiday dates come from Singapore’s MOM and China’s State Council; full sources are under “How the dates are worked out”. Always check holidays and flights before you book.</div></footer>
+<footer class="band"><div class="wrap">Holiday dates come from Singapore’s MOM and China’s State Council; full sources are under “How the dates are worked out”. Always check holidays and flights before you book. <span class="small">Version 18 Dec 2026, 10:44 AM.</span></div></footer>
 
 <script>
 {
-const Y=2027, MS=86400000;
+const MS=86400000;
+let Y=2027;
 const D=(m,d)=>Date.UTC(Y,m-1,d);
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* ---------- data: edit these lists to extend the planner ---------- */
+/* ==================================================================
+   DATA: edit these lists to extend the planner.
+   To add a year: copy a block inside "years", change the dates, and
+   set official:true once MOM publishes them (MOM usually announces the
+   next year's public holidays around June).
+   ================================================================== */
 const DATA={
- holidays:[
-  ['01-01','New Year\u2019s Day','3-day weekend'],
-  ['02-06','Chinese New Year','Saturday, no replacement',1],
-  ['02-08','Chinese New Year (2nd day, moved from Sun 7 Feb)','3-day weekend'],
-  ['03-10','Hari Raya Puasa','Midweek'],
-  ['03-26','Good Friday','3-day weekend'],
-  ['05-01','Labour Day','Saturday, no replacement',1],
-  ['05-17','Hari Raya Haji','3-day weekend'],
-  ['05-20','Vesak Day','Same week as Hari Raya Haji, the best week of 2027'],
-  ['08-09','National Day','3-day weekend'],
-  ['10-28','Deepavali','Take Fri 29 Oct for 4 days'],
-  ['12-25','Christmas Day','Saturday, no replacement',1]
+ years:{
+  // ---------- 2027: official (MOM press release, 18 Jun 2026) ----------
+  2027:{
+   official:true,
+   // date, name, what it means for leave, 1 if on a Saturday with no replacement, 1 if an estimate
+   holidays:[
+     ['01-01','New Year\u2019s Day','3-day weekend'],
+     ['02-06','Chinese New Year','Saturday, no replacement',1],
+     ['02-08','Chinese New Year (2nd day, moved from Sun 7 Feb)','3-day weekend'],
+     ['03-10','Hari Raya Puasa','Midweek'],
+     ['03-26','Good Friday','3-day weekend'],
+     ['05-01','Labour Day','Saturday, no replacement',1],
+     ['05-17','Hari Raya Haji','3-day weekend'],
+     ['05-20','Vesak Day','Same week as Hari Raya Haji, the best week of 2027'],
+     ['08-09','National Day','3-day weekend'],
+     ['10-28','Deepavali','Take Fri 29 Oct for 4 days'],
+     ['12-25','Christmas Day','Saturday, no replacement',1]
+   ],
+   satNote:'Chinese New Year (6 Feb), Labour Day (1 May) and Christmas (25 Dec) fall on a Saturday in 2027.',
+   holSource:'Source: MOM, Public Holidays for 2027. School holidays: 13 to 21 Mar, 29 May to 27 Jun, 4 to 12 Sep and 20 Nov to 31 Dec (MOE), when flights carry more families.',
+   // where (place code, EU for all of Europe, ASIA for all Asian trips, SG), start, end, label, level (avoid|caution|info), confidence (h|m|l), 1 if unconfirmed
+   crowds:[
+     ['ASIA','02-05','02-13','China Spring Festival travel rush','avoid','h'],
+     ['ASIA','05-01','05-05','China Labour Day holiday crowds','caution','h'],
+     ['ASIA','10-01','10-07','China Golden Week crowds','caution','h'],
+     ['SG','03-13','03-21','Singapore school holidays, more families flying','info','h'],
+     ['SG','05-29','06-27','Singapore school holidays, more families flying','info','h'],
+     ['SG','09-04','09-12','Singapore school holidays, more families flying','info','h'],
+     ['SG','11-20','12-31','Singapore school holidays, more families flying','info','h'],
+     ['ID','03-07','03-07','Ogoh-ogoh parades in Bali on the eve of Nyepi','info','m'],
+     ['ID','03-08','03-08','Nyepi: Bali shuts down and its airport closes for 24 hours','avoid','h'],
+     ['ID','03-09','03-15','Lebaran holidays and collective leave','caution','h'],
+     ['ID','03-26','03-28','Good Friday and Easter, a holiday in Indonesia too','caution','h'],
+     ['ID','05-15','05-23','Long Indonesian break around Idul Adha and Vesak','caution','h'],
+     ['ID','07-01','08-31','Bali dry-season peak, prices high','caution','m'],
+     ['ID','08-07','08-09','Bintan and Batam ferries full over Singapore\u2019s National Day weekend','caution','h'],
+     ['ID','08-17','08-17','Independence Day','caution','h'],
+     ['MY','01-22','01-22','Thaipusam at Batu Caves and Penang','info','h'],
+     ['MY','02-06','02-08','Chinese New Year, many shops shut, Penang especially','caution','h'],
+     ['MY','03-10','03-14','Hari Raya Aidilfitri, KL empties and eateries close','caution','m',1],
+     ['MY','05-17','05-17','Hari Raya Haji in Malaysia too','caution','h'],
+     ['MY','08-07','08-09','Singapore National Day weekend, causeway and flights busy','info','h'],
+     ['MY','08-31','08-31','Malaysia National Day','caution','h'],
+     ['MY','09-16','09-16','Malaysia Day','caution','h'],
+     ['MY','10-28','10-28','Deepavali','caution','m'],
+     ['TH','01-01','02-28','High season, prices higher','info','h'],
+     ['TH','02-21','02-21','Buddhist holiday, no alcohol sales','info','m'],
+     ['TH','04-13','04-15','Songkran, the biggest domestic travel peak','caution','h'],
+     ['TH','05-01','05-04','Thai holiday break','caution','h'],
+     ['TH','05-20','05-20','Buddhist holiday, no alcohol sales','info','m'],
+     ['TH','07-18','07-19','Buddhist holidays, no alcohol sales','info','m'],
+     ['TH','12-01','12-31','High season, prices higher','info','h'],
+     ['VN','02-04','02-10','Tet break: shops, restaurants and transport disrupted','avoid','h'],
+     ['VN','04-16','04-18','Hung Kings holiday','caution','h'],
+     ['VN','04-30','05-03','Reunification Day break','caution','h'],
+     ['VN','09-02','09-05','National Day break','caution','h'],
+     ['VN','10-01','11-30','Flood season in central Vietnam (Da Nang, Hoi An)','caution','m'],
+     ['KH','04-14','04-16','Khmer New Year (exact dates not published)','caution','m',1],
+     ['KH','09-29','10-01','Pchum Ben','caution','m'],
+     ['KH','11-12','11-14','Water Festival','caution','m'],
+     ['CN','01-01','01-03','New Year holiday','caution','h'],
+     ['CN','02-05','02-13','Spring Festival: the biggest travel rush of the year, many places shut','avoid','h'],
+     ['CN','04-03','04-05','Qingming holiday','caution','h'],
+     ['CN','05-01','05-05','Labour Day holiday, domestic travel rush','avoid','h'],
+     ['CN','06-09','06-09','Dragon Boat Festival','caution','h'],
+     ['CN','09-15','09-15','Mid-Autumn Festival','caution','h'],
+     ['CN','10-01','10-07','National Day Golden Week, the second biggest rush','avoid','h'],
+     ['CN','01-05','02-25','Harbin Ice and Snow Festival season (dates vary each year)','info','m',1],
+     ['HK','02-06','02-09','Lunar New Year','avoid','h'],
+     ['HK','03-26','03-29','Easter holidays','caution','h'],
+     ['HK','04-05','04-05','Ching Ming','caution','h'],
+     ['HK','05-13','05-13','Buddha\u2019s Birthday','caution','h'],
+     ['HK','06-09','06-09','Tuen Ng','caution','h'],
+     ['HK','09-15','09-16','Mid-Autumn, with lantern displays','caution','h'],
+     ['TW','02-05','02-10','Lunar New Year break (exact days not confirmed)','caution','m',1],
+     ['TW','02-20','02-20','Lantern Festival','info','m'],
+     ['TW','04-03','04-06','Tomb Sweeping and Children\u2019s Day (exact days not confirmed)','caution','m',1],
+     ['TW','06-09','06-09','Dragon Boat Festival','caution','m'],
+     ['TW','09-15','09-15','Mid-Autumn Festival','caution','m'],
+     ['TW','10-10','10-10','National Day','caution','h'],
+     ['KR','02-06','02-09','Seollal','avoid','h'],
+     ['KR','04-01','04-10','Cherry blossom (forecast only)','info','m',1],
+     ['KR','09-11','09-13','Locals stretch Chuseok into a long break','caution','h'],
+     ['KR','09-14','09-16','Chuseok','avoid','h'],
+     ['KR','09-17','09-19','Locals stretch Chuseok into a long break','caution','h'],
+     ['JP','01-01','01-03','New Year holidays','avoid','h'],
+     ['JP','02-04','02-11','Sapporo Snow Festival in Hokkaido, book early','caution','h'],
+     ['JP','02-06','02-13','Otaru Snow Light Path in Hokkaido','info','h'],
+     ['JP','03-20','03-22','Japanese long weekend','caution','h'],
+     ['JP','03-25','04-08','Cherry blossom season (forecast only)','caution','m',1],
+     ['JP','04-29','05-05','Golden Week','avoid','h'],
+     ['JP','05-15','05-15','Kyoto Aoi Matsuri parade','info','h'],
+     ['JP','07-17','07-17','Kyoto Gion Matsuri parade','info','h'],
+     ['JP','07-24','07-24','Kyoto Gion Matsuri parade','info','h'],
+     ['JP','08-11','08-16','Obon and Mountain Day','avoid','h'],
+     ['JP','09-18','09-20','Japanese long weekend','caution','h'],
+     ['AU','01-11','01-31','Australian Open in Melbourne','info','h'],
+     ['AU','03-26','03-29','Easter','caution','h'],
+     ['AU','04-25','04-25','Anzac Day','caution','h'],
+     ['AU','11-02','11-02','Melbourne Cup','info','h'],
+     ['NZ','01-01','01-31','NZ summer holidays','caution','h'],
+     ['NZ','02-08','02-08','Waitangi Day (observed)','caution','h'],
+     ['NZ','03-26','03-29','Easter','caution','h'],
+     ['NZ','04-26','04-26','Anzac Day (observed)','caution','h'],
+     ['NZ','06-07','06-07','King\u2019s Birthday','caution','h'],
+     ['NZ','06-25','06-25','Matariki','caution','h'],
+     ['NZ','10-23','10-25','Labour Day long weekend','caution','h'],
+     ['NZ','12-20','12-31','Christmas and summer holidays','caution','h'],
+     ['EU','03-26','03-29','Easter in much of Europe','caution','h'],
+     ['EU','05-17','05-17','Whit Monday, a holiday in much of Europe','caution','h'],
+     ['EU','07-01','08-31','Summer peak, the busiest and most expensive time','avoid','h'],
+     ['EU','10-25','10-29','Possible UK school half-term','info','l',1],
+     ['EU','11-20','12-24','Christmas markets','info','h'],
+    // added 18 Dec 2026 with the new places
+    ['ES','03-21','03-28','Semana Santa (Holy Week): processions, cities and trains busy','caution','h'],
+    ['PH','03-24','03-28','Holy Week, the biggest local travel break','caution','h'],
+    ['DE','09-18','10-03','Oktoberfest in Munich: hotels full and expensive','caution','h'],
+    ['TR','03-09','03-11','Ramazan Bayram\u0131 (end of Ramadan) holiday','caution','m',1],
+    ['TR','05-15','05-19','Kurban Bayram\u0131 holiday','caution','m',1]
+   ]
+  },
+  // ---------- 2028: NOT official yet ----------
+  // Fixed-date holidays are certain. Chinese New Year and Good Friday follow
+  // the calendar and are almost certain. Hari Raya Puasa, Hari Raya Haji,
+  // Vesak and Deepavali are ESTIMATES (marked 1 in the last column) until MOM
+  // announces 2028, expected around June 2027. Estimates checked against
+  // public projections (calendarific.com, thenewageparents.com) on 18 Dec 2026.
+  2028:{
+   official:false,
+   holidays:[
+    ['01-01','New Year\u2019s Day','Saturday, no replacement',1],
+    ['01-26','Chinese New Year','Wednesday and Thursday; take Fri 28 Jan for 5 days off'],
+    ['01-27','Chinese New Year (2nd day)','Take Fri 28 Jan for 5 days off'],
+    ['02-28','Hari Raya Puasa (expected Sun 27 Feb, so Mon 28 Feb off)','3-day weekend',0,1], // estimate
+    ['04-14','Good Friday','3-day weekend'],
+    ['05-01','Labour Day','3-day weekend'],
+    ['05-05','Hari Raya Haji','3-day weekend',0,1],                // estimate
+    ['05-09','Vesak Day','Same week as Hari Raya Haji',0,1],       // estimate; some projections say Mon 8 May
+    ['08-09','National Day','Midweek'],
+    ['10-17','Deepavali','Midweek',0,1],                           // estimate
+    ['12-25','Christmas Day','3-day weekend']
+   ],
+   satNote:'New Year\u2019s Day (1 Jan) falls on a Saturday in 2028.',
+   holSource:'Not official yet. MOM usually announces the next year\u2019s holidays around June, so expect 2028 in mid-2027. Dates marked estimate follow the lunar, Islamic and Hindu calendars and can move by a day. School holidays below are estimates from MOE\u2019s usual pattern.',
+   crowds:[
+    ['ASIA','01-24','02-01','China Spring Festival travel rush','avoid','m',1],
+    ['ASIA','05-01','05-05','China Labour Day holiday crowds','caution','m',1],
+    ['ASIA','10-01','10-08','China Golden Week crowds','caution','m',1],
+    ['SG','03-11','03-19','Singapore school holidays, more families flying','info','l',1],
+    ['SG','05-27','06-25','Singapore school holidays, more families flying','info','l',1],
+    ['SG','09-02','09-10','Singapore school holidays, more families flying','info','l',1],
+    ['SG','11-18','12-31','Singapore school holidays, more families flying','info','l',1],
+    ['ID','02-24','03-02','Lebaran holidays and collective leave','caution','m',1],
+    ['ID','03-26','03-26','Nyepi: Bali shuts down and its airport closes for 24 hours','avoid','l',1],
+    ['ID','04-14','04-16','Good Friday and Easter, a holiday in Indonesia too','caution','h'],
+    ['ID','05-04','05-07','Long Indonesian break around Idul Adha','caution','m',1],
+    ['ID','07-01','08-31','Bali dry-season peak, prices high','caution','m'],
+    ['ID','08-17','08-17','Independence Day','caution','h'],
+    ['MY','01-26','01-28','Chinese New Year, many shops shut, Penang especially','caution','h'],
+    ['MY','02-27','03-01','Hari Raya Aidilfitri, KL empties and eateries close','caution','m',1],
+    ['MY','05-05','05-05','Hari Raya Haji in Malaysia too','caution','m',1],
+    ['MY','08-31','08-31','Malaysia National Day','caution','h'],
+    ['MY','09-16','09-16','Malaysia Day','caution','h'],
+    ['MY','10-17','10-17','Deepavali','caution','m',1],
+    ['TH','01-01','02-28','High season, prices higher','info','h'],
+    ['TH','04-13','04-15','Songkran, the biggest domestic travel peak','caution','h'],
+    ['TH','12-01','12-31','High season, prices higher','info','h'],
+    ['VN','01-24','01-30','Tet break: shops, restaurants and transport disrupted','avoid','m',1],
+    ['VN','04-04','04-04','Hung Kings holiday','caution','l',1],
+    ['VN','04-29','05-02','Reunification Day break','caution','m',1],
+    ['VN','09-01','09-04','National Day break','caution','m',1],
+    ['VN','10-01','11-30','Flood season in central Vietnam (Da Nang, Hoi An)','caution','m'],
+    ['KH','04-13','04-16','Khmer New Year','caution','m',1],
+    ['KH','09-17','09-19','Pchum Ben','caution','l',1],
+    ['KH','10-31','11-02','Water Festival','caution','l',1],
+    ['CN','01-01','01-03','New Year holiday','caution','m',1],
+    ['CN','01-25','02-02','Spring Festival: the biggest travel rush of the year, many places shut','avoid','m',1],
+    ['CN','04-02','04-04','Qingming holiday','caution','m',1],
+    ['CN','05-01','05-05','Labour Day holiday, domestic travel rush','avoid','m',1],
+    ['CN','05-27','05-29','Dragon Boat Festival','caution','m',1],
+    ['CN','10-01','10-08','National Day Golden Week, joined with Mid-Autumn this year','avoid','m',1],
+    ['CN','01-05','02-25','Harbin Ice and Snow Festival season (dates vary each year)','info','m',1],
+    ['HK','01-26','01-29','Lunar New Year','avoid','h'],
+    ['HK','04-04','04-04','Ching Ming','caution','h'],
+    ['HK','04-14','04-17','Easter holidays','caution','h'],
+    ['HK','05-02','05-02','Buddha\u2019s Birthday','caution','m',1],
+    ['HK','05-29','05-29','Tuen Ng (Sunday 28 May, holiday on Monday)','caution','m',1],
+    ['HK','10-03','10-04','Mid-Autumn, with lantern displays','caution','m'],
+    ['TW','01-24','01-30','Lunar New Year break (exact days not confirmed)','caution','m',1],
+    ['TW','02-09','02-09','Lantern Festival','info','m'],
+    ['TW','04-01','04-04','Tomb Sweeping and Children\u2019s Day (exact days not confirmed)','caution','m',1],
+    ['TW','05-28','05-29','Dragon Boat Festival','caution','m',1],
+    ['TW','10-03','10-03','Mid-Autumn Festival','caution','m'],
+    ['TW','10-10','10-10','National Day','caution','h'],
+    ['KR','01-25','01-27','Seollal','avoid','h'],
+    ['KR','04-01','04-10','Cherry blossom (forecast only)','info','m',1],
+    ['KR','09-30','10-01','Locals stretch Chuseok into a long break','caution','m'],
+    ['KR','10-02','10-05','Chuseok and National Foundation Day','avoid','m',1],
+    ['KR','10-06','10-09','Locals stretch Chuseok into a long break, up to Hangul Day','caution','m'],
+    ['JP','01-01','01-03','New Year holidays','avoid','h'],
+    ['JP','02-04','02-11','Sapporo Snow Festival in Hokkaido, book early','caution','m',1],
+    ['JP','03-18','03-20','Japanese long weekend','caution','h'],
+    ['JP','03-25','04-08','Cherry blossom season (forecast only)','caution','m',1],
+    ['JP','04-29','05-05','Golden Week','avoid','h'],
+    ['JP','05-15','05-15','Kyoto Aoi Matsuri parade','info','h'],
+    ['JP','07-17','07-17','Kyoto Gion Matsuri parade','info','h'],
+    ['JP','07-24','07-24','Kyoto Gion Matsuri parade','info','h'],
+    ['JP','08-11','08-16','Obon and Mountain Day','avoid','h'],
+    ['JP','09-16','09-18','Japanese long weekend','caution','h'],
+    ['JP','09-22','09-24','Japanese long weekend','caution','h'],
+    ['AU','01-15','01-28','Australian Open in Melbourne','info','m',1],
+    ['AU','04-14','04-17','Easter','caution','h'],
+    ['AU','04-25','04-25','Anzac Day','caution','h'],
+    ['AU','11-07','11-07','Melbourne Cup','info','h'],
+    ['NZ','01-01','01-31','NZ summer holidays','caution','h'],
+    ['NZ','02-07','02-07','Waitangi Day (observed)','caution','h'],
+    ['NZ','04-14','04-17','Easter','caution','h'],
+    ['NZ','04-25','04-25','Anzac Day','caution','h'],
+    ['NZ','06-05','06-05','King\u2019s Birthday','caution','h'],
+    ['NZ','07-14','07-14','Matariki','caution','h'],
+    ['NZ','10-21','10-23','Labour Day long weekend','caution','h'],
+    ['NZ','12-20','12-31','Christmas and summer holidays','caution','h'],
+    ['EU','04-14','04-17','Easter in much of Europe','caution','h'],
+    ['EU','06-05','06-05','Whit Monday, a holiday in much of Europe','caution','h'],
+    ['EU','07-01','08-31','Summer peak, the busiest and most expensive time','avoid','h'],
+    ['EU','11-20','12-24','Christmas markets','info','h'],
+    ['ES','04-09','04-16','Semana Santa (Holy Week): processions, cities and trains busy','caution','h'],
+    ['PH','04-12','04-16','Holy Week, the biggest local travel break','caution','h'],
+    ['DE','09-16','10-03','Oktoberfest in Munich: hotels full and expensive','caution','m',1],
+    ['TR','02-26','02-28','Ramazan Bayram\u0131 (end of Ramadan) holiday','caution','m',1],
+    ['TR','05-04','05-07','Kurban Bayram\u0131 holiday','caution','m',1]
+   ]
+  }
+ },
+ // same dates every year (used for every year above)
+ everyYear:[
+  ['GB','12-24','12-26','Christmas: shops and most transport shut','caution','h'],
+  ['FR','07-14','07-14','Bastille Day','caution','h'],
+  ['FR','08-01','08-31','Many Paris shops and restaurants close for the holidays','info','h'],
+  ['NL','04-27','04-27','King\u2019s Day: Amsterdam is packed','caution','h'],
+  ['CH','01-01','01-06','Ski season peak, Alpine resorts full','caution','h'],
+  ['CH','08-01','08-01','Swiss National Day','info','h'],
+  ['CH','12-20','12-31','Ski season peak, Alpine resorts full','caution','h'],
+  ['IT','08-10','08-20','Ferragosto: locals head to the coast, many city shops close','caution','h'],
+  ['ES','08-01','08-31','Spanish summer holidays, coasts full and very hot','caution','h'],
+  ['PH','07-01','10-31','Typhoon season','caution','m'],
+  ['PH','12-16','12-31','Christmas season, the busiest travel time','caution','h'],
+  ['MV','01-01','01-10','Festive peak, resorts at their priciest','caution','h'],
+  ['MV','05-01','10-31','Wetter monsoon season, cheaper but rainier','info','m'],
+  ['MV','12-20','12-31','Festive peak, resorts at their priciest','caution','h'],
+  ['TR','07-01','08-31','Summer peak on the coast; Istanbul hot and busy','caution','m']
  ],
  lengths:[
   ['weekend','Long weekend','3 to 4 days',3,4],
   ['week','About a week','7 to 9 days',7,9],
   ['twoweeks','Two weeks','12 to 16 days',12,16]
  ],
- // code, name, places, flight, in Asia, suggested length
- countries:[
-  ['MY','Malaysia','Kuala Lumpur, Penang and more','1h to 1h 30m',1,'weekend'],
-  ['ID','Indonesia','Bintan, Batam, Bali and more','Ferry about 1h to Bintan or Batam, 2h 40m to Bali',1,'weekend'],
-  ['TH','Thailand','Bangkok, Phuket and more','1h 35m to 2h 25m',1,'weekend'],
-  ['VN','Vietnam','Ho Chi Minh City, Da Nang, Hanoi and more','2h to 3h 20m',1,'week'],
-  ['KH','Cambodia','Siem Reap and Angkor, Phnom Penh','About 2h',1,'weekend'],
-  ['CN','China','Beijing, Shanghai, Chengdu, Yunnan, Guilin, Zhangjiajie, Harbin, Xinjiang, Inner Mongolia and more','About 4h to Kunming or Guangzhou, 5h to Chengdu or Shanghai, 6h to 6h 30m to Beijing; Harbin, Xinjiang and Inner Mongolia need a change',1,'week'],
-  ['HK','Hong Kong','Plus Macau','3h 50m',1,'weekend'],
-  ['TW','Taiwan','Taipei and around the island','4h 40m',1,'week'],
-  ['KR','South Korea','Seoul, Busan and more','6h 20m',1,'week'],
-  ['JP','Japan','Tokyo, Osaka, Kyoto, Hokkaido and more','6h 30m to 7h 30m',1,'week'],
-  ['AU','Australia','Perth, Melbourne, Sydney and more','5h to Perth, about 7h 40m to the east coast',0,'week'],
-  ['NZ','New Zealand','North and South Island','10h to Auckland',0,'twoweeks'],
-  ['EU','Europe','London, Paris, Switzerland and more','13h 30m to 14h',0,'twoweeks']
- ],
- // where (country code, ASIA for all Asian trips, SG), start, end, label, level (avoid|caution|info), confidence (h|m|l), unconfirmed
- crowds:[
-  ['ASIA','02-05','02-13','China Spring Festival travel rush','avoid','h'],
-  ['ASIA','05-01','05-05','China Labour Day holiday crowds','caution','h'],
-  ['ASIA','10-01','10-07','China Golden Week crowds','caution','h'],
-  ['SG','03-13','03-21','Singapore school holidays, more families flying','info','h'],
-  ['SG','05-29','06-27','Singapore school holidays, more families flying','info','h'],
-  ['SG','09-04','09-12','Singapore school holidays, more families flying','info','h'],
-  ['SG','11-20','12-31','Singapore school holidays, more families flying','info','h'],
-  ['ID','03-07','03-07','Ogoh-ogoh parades in Bali on the eve of Nyepi','info','m'],
-  ['ID','03-08','03-08','Nyepi: Bali shuts down and its airport closes for 24 hours','avoid','h'],
-  ['ID','03-09','03-15','Lebaran holidays and collective leave','caution','h'],
-  ['ID','03-26','03-28','Good Friday and Easter, a holiday in Indonesia too','caution','h'],
-  ['ID','05-15','05-23','Long Indonesian break around Idul Adha and Vesak','caution','h'],
-  ['ID','07-01','08-31','Bali dry-season peak, prices high','caution','m'],
-  ['ID','08-07','08-09','Bintan and Batam ferries full over Singapore\u2019s National Day weekend','caution','h'],
-  ['ID','08-17','08-17','Independence Day','caution','h'],
-  ['MY','01-22','01-22','Thaipusam at Batu Caves and Penang','info','h'],
-  ['MY','02-06','02-08','Chinese New Year, many shops shut, Penang especially','caution','h'],
-  ['MY','03-10','03-14','Hari Raya Aidilfitri, KL empties and eateries close','caution','m',1],
-  ['MY','05-17','05-17','Hari Raya Haji in Malaysia too','caution','h'],
-  ['MY','08-07','08-09','Singapore National Day weekend, causeway and flights busy','info','h'],
-  ['MY','08-31','08-31','Malaysia National Day','caution','h'],
-  ['MY','09-16','09-16','Malaysia Day','caution','h'],
-  ['MY','10-28','10-28','Deepavali','caution','m'],
-  ['TH','01-01','02-28','High season, prices higher','info','h'],
-  ['TH','02-21','02-21','Buddhist holiday, no alcohol sales','info','m'],
-  ['TH','04-13','04-15','Songkran, the biggest domestic travel peak','caution','h'],
-  ['TH','05-01','05-04','Thai holiday break','caution','h'],
-  ['TH','05-20','05-20','Buddhist holiday, no alcohol sales','info','m'],
-  ['TH','07-18','07-19','Buddhist holidays, no alcohol sales','info','m'],
-  ['TH','12-01','12-31','High season, prices higher','info','h'],
-  ['VN','02-04','02-10','Tet break: shops, restaurants and transport disrupted','avoid','h'],
-  ['VN','04-16','04-18','Hung Kings holiday','caution','h'],
-  ['VN','04-30','05-03','Reunification Day break','caution','h'],
-  ['VN','09-02','09-05','National Day break','caution','h'],
-  ['VN','10-01','11-30','Flood season in central Vietnam (Da Nang, Hoi An)','caution','m'],
-  ['KH','04-14','04-16','Khmer New Year (exact dates not published)','caution','m',1],
-  ['KH','09-29','10-01','Pchum Ben','caution','m'],
-  ['KH','11-12','11-14','Water Festival','caution','m'],
-  ['CN','01-01','01-03','New Year holiday','caution','h'],
-  ['CN','02-05','02-13','Spring Festival: the biggest travel rush of the year, many places shut','avoid','h'],
-  ['CN','04-03','04-05','Qingming holiday','caution','h'],
-  ['CN','05-01','05-05','Labour Day holiday, domestic travel rush','avoid','h'],
-  ['CN','06-09','06-09','Dragon Boat Festival','caution','h'],
-  ['CN','09-15','09-15','Mid-Autumn Festival','caution','h'],
-  ['CN','10-01','10-07','National Day Golden Week, the second biggest rush','avoid','h'],
-  ['CN','01-05','02-25','Harbin Ice and Snow Festival season (dates vary each year)','info','m',1],
-  ['HK','02-06','02-09','Lunar New Year','avoid','h'],
-  ['HK','03-26','03-29','Easter holidays','caution','h'],
-  ['HK','04-05','04-05','Ching Ming','caution','h'],
-  ['HK','05-13','05-13','Buddha\u2019s Birthday','caution','h'],
-  ['HK','06-09','06-09','Tuen Ng','caution','h'],
-  ['HK','09-15','09-16','Mid-Autumn, with lantern displays','caution','h'],
-  ['TW','02-05','02-10','Lunar New Year break (exact days not confirmed)','caution','m',1],
-  ['TW','02-20','02-20','Lantern Festival','info','m'],
-  ['TW','04-03','04-06','Tomb Sweeping and Children\u2019s Day (exact days not confirmed)','caution','m',1],
-  ['TW','06-09','06-09','Dragon Boat Festival','caution','m'],
-  ['TW','09-15','09-15','Mid-Autumn Festival','caution','m'],
-  ['TW','10-10','10-10','National Day','caution','h'],
-  ['KR','02-06','02-09','Seollal','avoid','h'],
-  ['KR','04-01','04-10','Cherry blossom (forecast only)','info','m',1],
-  ['KR','09-11','09-13','Locals stretch Chuseok into a long break','caution','h'],
-  ['KR','09-14','09-16','Chuseok','avoid','h'],
-  ['KR','09-17','09-19','Locals stretch Chuseok into a long break','caution','h'],
-  ['JP','01-01','01-03','New Year holidays','avoid','h'],
-  ['JP','02-04','02-11','Sapporo Snow Festival in Hokkaido, book early','caution','h'],
-  ['JP','02-06','02-13','Otaru Snow Light Path in Hokkaido','info','h'],
-  ['JP','03-20','03-22','Japanese long weekend','caution','h'],
-  ['JP','03-25','04-08','Cherry blossom season (forecast only)','caution','m',1],
-  ['JP','04-29','05-05','Golden Week','avoid','h'],
-  ['JP','05-15','05-15','Kyoto Aoi Matsuri parade','info','h'],
-  ['JP','07-17','07-17','Kyoto Gion Matsuri parade','info','h'],
-  ['JP','07-24','07-24','Kyoto Gion Matsuri parade','info','h'],
-  ['JP','08-11','08-16','Obon and Mountain Day','avoid','h'],
-  ['JP','09-18','09-20','Japanese long weekend','caution','h'],
-  ['AU','01-11','01-31','Australian Open in Melbourne','info','h'],
-  ['AU','03-26','03-29','Easter','caution','h'],
-  ['AU','04-25','04-25','Anzac Day','caution','h'],
-  ['AU','11-02','11-02','Melbourne Cup','info','h'],
-  ['NZ','01-01','01-31','NZ summer holidays','caution','h'],
-  ['NZ','02-08','02-08','Waitangi Day (observed)','caution','h'],
-  ['NZ','03-26','03-29','Easter','caution','h'],
-  ['NZ','04-26','04-26','Anzac Day (observed)','caution','h'],
-  ['NZ','06-07','06-07','King\u2019s Birthday','caution','h'],
-  ['NZ','06-25','06-25','Matariki','caution','h'],
-  ['NZ','10-23','10-25','Labour Day long weekend','caution','h'],
-  ['NZ','12-20','12-31','Christmas and summer holidays','caution','h'],
-  ['EU','03-26','03-29','Easter in much of Europe','caution','h'],
-  ['EU','05-17','05-17','Whit Monday, a holiday in much of Europe','caution','h'],
-  ['EU','07-01','08-31','Summer peak; many Paris shops close in August','avoid','h'],
-  ['EU','10-25','10-29','Possible UK school half-term','info','l',1],
-  ['EU','11-20','12-24','Christmas markets','info','h']
+ // Places in the "Where to?" list (shown A to Z, so order here does not matter).
+ // code, name, places in it, flight from Singapore, 1 if in Asia, suggested length, group (EU = Europe), other words people may type
+ places:[
+  ['AU','Australia','Perth, Melbourne, Sydney and more','5h to Perth, about 7h 40m to the east coast',0,'week','','Perth Melbourne Sydney Brisbane Gold Coast'],
+  ['KH','Cambodia','Siem Reap and Angkor, Phnom Penh','About 2h',1,'weekend','','Angkor Wat'],
+  ['CN','China','Beijing, Shanghai, Chengdu, Yunnan, Guilin, Zhangjiajie, Harbin, Xinjiang, Inner Mongolia and more','About 4h to Kunming or Guangzhou, 5h to Chengdu or Shanghai, 6h to 6h 30m to Beijing; Harbin, Xinjiang and Inner Mongolia need a change',1,'week','',''],
+  ['FR','France','Paris, Nice, Provence and more','About 13h 30m direct to Paris',0,'twoweeks','EU','Paris Nice Lyon'],
+  ['DE','Germany','Munich, Berlin, Frankfurt and more','About 12h 30m to 13h direct to Frankfurt or Munich',0,'twoweeks','EU','Munich Berlin Frankfurt'],
+  ['HK','Hong Kong','Plus Macau','3h 50m',1,'weekend','','Macau Macao'],
+  ['ID','Indonesia','Bintan, Batam, Bali and more','Ferry about 1h to Bintan or Batam, 2h 40m to Bali',1,'weekend','','Bali Jakarta Lombok'],
+  ['IT','Italy','Rome, Florence, Venice, Milan and more','About 12h 30m to 13h direct to Milan; Rome usually needs a change',0,'twoweeks','EU','Rome Florence Venice Milan'],
+  ['JP','Japan','Tokyo, Osaka, Kyoto, Hokkaido and more','6h 30m to 7h 30m',1,'week','','Tokyo Osaka Kyoto Hokkaido Sapporo'],
+  ['MY','Malaysia','Kuala Lumpur, Penang and more','1h to 1h 30m',1,'weekend','','KL Kuala Lumpur Penang Malacca Melaka Langkawi'],
+  ['MV','Maldives','Resort islands near Mal\u00e9','About 4h 30m direct',1,'week','','Male'],
+  ['NL','Netherlands','Amsterdam and more','About 13h direct to Amsterdam',0,'twoweeks','EU','Amsterdam Holland'],
+  ['NZ','New Zealand','North and South Island','10h to Auckland',0,'twoweeks','','Auckland Queenstown Christchurch'],
+  ['PH','Philippines','Manila, Cebu, Boracay, Palawan and more','About 3h 30m to Manila or Cebu',1,'weekend','','Manila Cebu Boracay Palawan'],
+  ['KR','South Korea','Seoul, Busan, Jeju and more','6h 20m',1,'week','','Korea Seoul Busan Jeju'],
+  ['ES','Spain','Barcelona, Madrid, Seville and more','About 14h to 16h, usually with a change',0,'twoweeks','EU','Barcelona Madrid Seville'],
+  ['CH','Switzerland','Zurich, Lucerne, Interlaken and the Alps','About 13h direct to Zurich',0,'twoweeks','EU','Swiss Zurich Lucerne Interlaken Geneva'],
+  ['TW','Taiwan','Taipei and around the island','4h 40m',1,'week','','Taipei'],
+  ['TH','Thailand','Bangkok, Phuket and more','1h 35m to 2h 25m',1,'weekend','','Bangkok Phuket Chiang Mai Krabi'],
+  ['TR','Turkey','Istanbul, Cappadocia and more','About 11h direct to Istanbul',0,'twoweeks','','Turkiye T\u00fcrkiye Istanbul Cappadocia'],
+  ['GB','United Kingdom','London, Edinburgh and more','About 13h 30m to 14h direct to London',0,'twoweeks','EU','UK England Britain London Scotland Edinburgh'],
+  ['VN','Vietnam','Ho Chi Minh City, Da Nang, Hanoi and more','2h to 3h 20m',1,'week','','Saigon Hanoi Da Nang Hoi An']
  ],
 // China regions: id, name, area, best months (1-12), flight from Singapore, suggested length, note
  cn:[
@@ -338,37 +520,52 @@ const DATA={
   ['tibet','Tibet (Lhasa)','Central and west',[5,6,7,8,9,10],'No direct flight; change on the way, often in Chengdu','twoweeks','Foreign visitors need a Tibet Travel Permit arranged by a tour agency; check the permit rules before you plan. High altitude.'],
   ['xinjiang','Xinjiang','Central and west',[6,7,8,9,10],'No direct flight; change on the way','twoweeks','The north (Urumqi, Kanas, Yili) is best June to early October; the south (Kashgar) suits April, May, September and October better. Distances are huge, so two weeks suits it better than one.']
  ],
- // short seasonal notes per country, where places within it differ
+ // short seasonal notes per place (EU applies to every place in Europe)
  notes:{
-  ID:['Bali shuts completely for Nyepi on Mon 8 Mar, airport included. Bintan and Batam are not affected.'],
-  TH:['High season is December to February. Loy Krathong is in November; the 2027 date was not confirmed.'],
-  VN:['The north is cooler and best in autumn; central Vietnam (Da Nang, Hoi An) floods in October and November.','Da Nang\u2019s fireworks festival usually runs June to July; 2027 dates not confirmed.'],
+  ID:['Bali shuts completely for Nyepi, airport included. Bintan and Batam are not affected.'],
+  TH:['High season is December to February. Loy Krathong is in November.'],
+  VN:['The north is cooler and best in autumn; central Vietnam (Da Nang, Hoi An) floods in October and November.','Da Nang\u2019s fireworks festival usually runs June to July.'],
   KH:['Angkor sunrise crowds peak at Chinese New Year.'],
   KR:['Autumn colours in late October are popular.'],
   JP:['Hokkaido has snow festivals in early February and skiing into March; elsewhere, plum blossom comes in early March and cherry blossom from late March.','Direct flights to Hokkaido are seasonal; at other times you change in Tokyo or Taipei.'],
   AU:['Seasons are reversed: May is autumn, October is spring. Local school holidays were not checked.'],
   NZ:['Seasons are reversed. Ski season runs June to October.'],
-  EU:['Summer is the peak and the most expensive; May and October are quieter.']
+  EU:['Summer is the peak and the most expensive; May and October are quieter.'],
+  GB:['June to August has the longest days and the most visitors.'],
+  FR:['Paris is quieter in August, when many locals leave; May, June and September suit most trips.'],
+  DE:['Christmas markets open from late November; Oktoberfest in Munich runs from late September.'],
+  NL:['Tulip season at Keukenhof runs roughly late March to mid May.'],
+  CH:['Ski season runs about December to March; hiking season is June to September.'],
+  IT:['Spring and autumn balance weather and crowds best; August is hot and busy on the coast.'],
+  ES:['Southern Spain is very hot in July and August; spring and autumn suit the cities better.'],
+  PH:['The dry season runs roughly December to May; typhoons are most likely July to October.'],
+  MV:['The dry season, December to April, is the peak; May to October is wetter and cheaper.'],
+  TR:['Spring and autumn suit Istanbul and Cappadocia best; the coast is best June to September.']
  }
 };
 
 /* ---------------------------------------------------------------- */
 
 const md=s=>{const[m,d]=s.split('-').map(Number);return D(m,d)};
-const HOL=DATA.holidays.map(([d,n,e,sat])=>({t:md(d),name:n,effect:e,sat:!!sat}));
-const holAt=new Map(HOL.map(h=>[h.t,h]));
-const CROWDS=DATA.crowds.map(([w,s,e,label,lvl,conf,unc])=>({w,s:md(s),e:md(e),label,lvl,conf,unc:!!unc}));
+const YEARS=Object.keys(DATA.years).map(Number).sort((a,b)=>a-b);
 const LENS=Object.fromEntries(DATA.lengths.map(([k,n,r,a,b])=>[k,{k,n,r,a,b}]));
-const TILE={ID:'1h to 2h 40m',AU:'5h to 7h 50m',KH:'About 2h',CN:'3h to 6h 30m',VN:'2h to 3h 20m',TH:'1h 35m to 2h 25m',MY:'1h to 1h 30m',JP:'6h 30m to 7h 30m',EU:'13h 30m to 14h',NZ:'10h'};
-// one list of places: countries, then places in China
+// one list of places: countries and cities, then places in China
 const P=[];
-for(const [cc,name,places,flight,asia,len] of DATA.countries)P.push({id:cc.toLowerCase(),cc,name:cc==='CN'?'China (anywhere)':name,places,flight,asia:!!asia,len,short:TILE[cc]||flight});
-for(const [id,name,area,months,flight,len,note] of DATA.cn)P.push({id:'cn-'+id,cc:'CN',name,area,months,flight,asia:true,len,note,places:'China, '+area,short:'China'});
+for(const [cc,name,places,flight,asia,len,grp,also] of DATA.places)P.push({id:cc.toLowerCase(),cc,grp:grp||'',name:cc==='CN'?'China (anywhere)':name,places,flight,asia:!!asia,len,also:also||''});
+for(const [id,name,area,months,flight,len,note] of DATA.cn)P.push({id:'cn-'+id,cc:'CN',grp:'',name,area,months,flight,asia:true,len,note,places:'China, '+area,also:'China'});
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
-const END=D(12,31);
+const AZ=P.slice().sort((a,b)=>a.name.localeCompare(b.name));
 const now=new Date();
 const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
-const EARLY=Math.max(D(1,15),today+28*MS);
+let YD,HOL,holAt,CROWDS,END,EARLY;
+function setYear(y){
+ Y=DATA.years[y]?y:YEARS[0];YD=DATA.years[Y];
+ HOL=YD.holidays.map(([d,n,e,sat,est])=>({t:md(d),name:n,effect:e,sat:!!sat,est:!!est}));
+ holAt=new Map(HOL.map(h=>[h.t,h]));
+ CROWDS=YD.crowds.concat(DATA.everyYear).map(([w,s,e,label,lvl,conf,unc])=>({w,s:md(s),e:md(e),label,lvl,conf,unc:!!unc}));
+ END=D(12,31);
+ EARLY=Math.max(D(1,1),today+28*MS);
+}
 
 const fmt=t=>{const d=new Date(t);return DOW[d.getUTCDay()]+' '+d.getUTCDate()+' '+MON[d.getUTCMonth()]};
 const fmtRange=(s,e)=>{const a=new Date(s),b=new Date(e);return DOW[a.getUTCDay()]+' '+a.getUTCDate()+(a.getUTCMonth()===b.getUTCMonth()?'':' '+MON[a.getUTCMonth()])+' to '+DOW[b.getUTCDay()]+' '+b.getUTCDate()+' '+MON[b.getUTCMonth()]};
@@ -376,7 +573,7 @@ const RANK={info:0,caution:1,avoid:2};
 const LVL={caution:'Busier',avoid:'Avoid'};
 const pl=(n,w)=>n+' '+w+(n===1?'':'s');
 const MS2=m=>m.map(x=>MON[x-1]).join(', ');
-const crowdsFor=p=>CROWDS.filter(x=>x.w===p.cc||x.w==='SG'||(x.w==='ASIA'&&p.asia&&p.cc!=='CN'));
+const crowdsFor=p=>CROWDS.filter(x=>x.w===p.cc||(p.grp&&x.w===p.grp)||x.w==='SG'||(x.w==='ASIA'&&p.asia&&p.cc!=='CN'));
 
 function windows(p,L,o){
  const cs=crowdsFor(p),all=[];
@@ -410,14 +607,15 @@ function tags(w,p,brief){
  const u=x=>x.unc?'<span class="unc">unconfirmed</span>':'';
  const season=p.months?(w.off?'<span class="tag caution">Outside the best season</span>':'<span class="tag">Good season</span>'):'';
  const list=brief?bad.slice(0,1):bad;
- return '<div class="tags">'+season+(bad.length?'':'<span class="tag">Clear: no local holiday or peak</span>')+
+ const est=w.days.some(d=>d.h&&d.h.est)?'<span class="tag caution">Uses an estimated '+Y+' holiday</span>':'';
+ return '<div class="tags">'+season+est+(bad.length?'':'<span class="tag">Clear: no local holiday or peak</span>')+
   list.map(x=>'<span class="tag '+x.lvl+'">'+LVL[x.lvl]+': '+esc(x.label)+u(x)+'</span>').join('')+
   (brief&&bad.length>1?'<span class="tag info">+'+(bad.length-1)+' more</span>':'')+
   info.map(x=>'<span class="tag info">'+esc(x.label)+u(x)+'</span>').join('')+'</div>';
 }
 
 /* ---------- state ---------- */
-let S={mode:'where',place:'',q:'',month:4,start:'',len:null,focus:null,hideAvoid:false,lieu:false,afterWork:false,ignoreSG:false};
+let S={year:2027,mode:'where',place:'',month:4,start:'',len:null,focus:null,hideAvoid:false,lieu:false,afterWork:false,ignoreSG:false};
 try{const s=JSON.parse(localStorage.getItem('lp2027c')||'null');if(s)S={...S,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem('lp2027c',JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -426,31 +624,53 @@ const DEF={weekend:4,week:8,twoweeks:14};
 const curDays=()=>{const d=Math.round(S.days);return d>=2&&d<=30?d:S.mode==='where'&&byId[S.place]?DEF[byId[S.place].len]||7:7};
 const curL=()=>{const n=curDays();return {a:n,b:n,n:pl(n,'day')}};
 
-/* ---------- static bits ---------- */
+/* ---------- bits that change with the year ---------- */
 const holsIn=m=>{const g=new Map();for(const h of HOL.filter(h=>new Date(h.t).getUTCMonth()===m)){const n=h.name.replace(/ \(.*\)/,'');g.set(n,(g.get(n)??true)&&h.sat)}return [...g].map(([n,s])=>n+(s?' (Sat)':''))};
-$('months').innerHTML=MON.map((m,i)=>{const h=holsIn(i);return '<button class="chip" data-m="'+i+'">'+MONL[i]+'<small>'+(h.length?esc(h.join(', ')):'No public holiday')+'</small></button>'}).join('');
+function renderYear(){
+ document.title='Leave planner '+Y;
+ $('ttl').textContent='Leave planner '+Y;
+ $('sub').textContent='Find the '+Y+' dates that need the fewest leave days from Singapore.';
+ $('years').innerHTML='<span class="l">Year</span>'+YEARS.map(y=>'<button data-y="'+y+'" aria-pressed="'+(y===Y)+'">'+y+(DATA.years[y].official?'':'<span class="dot" aria-label="holidays not official yet"></span>')+'</button>').join('');
+ $('yrNote').hidden=YD.official;
+ $('yrNote').innerHTML='<span class="dot"></span> '+Y+' public holidays aren\u2019t official yet. Hari Raya, Vesak and Deepavali are estimates until MOM announces them, usually around June the year before.';
+ $('months').innerHTML=MON.map((m,i)=>{const h=holsIn(i);return '<button class="chip" data-m="'+i+'">'+MONL[i]+'<small>'+(h.length?esc(h.join(', ')):'No public holiday')+'</small></button>'}).join('');
+ $('holTitle').textContent='Singapore public holidays '+Y+(YD.official?'':' (not official yet)');
+ $('holBody').innerHTML=HOL.map(h=>{const d=new Date(h.t);return '<tr><td>'+d.getUTCDate()+' '+MON[d.getUTCMonth()]+'</td><td>'+DOW[d.getUTCDay()]+'</td><td>'+esc(h.name)+(h.est?'<span class="unc">estimate</span>':'')+'</td><td>'+esc(h.effect)+'</td></tr>'}).join('');
+ $('holSrc').textContent=YD.holSource;
+ $('satNote').textContent=YD.satNote;
+ $('start').min=Y+'-01-01';$('start').max=Y+'-12-31';
+}
 $('lens').innerHTML='<label class="l" for="days">How many days?</label><input id="days" type="number" min="2" max="30" inputmode="numeric"><span class="hint">2 to 30, counting the days you fly</span>';
-$('holBody').innerHTML=HOL.map(h=>{const d=new Date(h.t);return '<tr><td>'+d.getUTCDate()+' '+MON[d.getUTCMonth()]+'</td><td>'+DOW[d.getUTCDay()]+'</td><td>'+esc(h.name)+'</td><td>'+esc(h.effect)+'</td></tr>'}).join('');
 
+/* ---------- place search box with an A to Z list ---------- */
+let typed='',listOpen=false,act=-1;
 function matches(){
- const q=S.q.trim().toLowerCase();
- if(!q)return P.filter(p=>!p.area).concat(P.filter(p=>['cn-chengdu','cn-xinjiang','cn-harbin','cn-yunnan'].includes(p.id)));
- const sc=p=>{const n=p.name.toLowerCase();return n.startsWith(q)?0:n.includes(q)?1:(p.places||'').toLowerCase().includes(q)?2:9};
- return P.filter(p=>sc(p)<9).sort((a,b)=>sc(a)-sc(b));
+ const q=typed.trim().toLowerCase();
+ if(!q)return AZ;
+ const sc=p=>{const n=p.name.toLowerCase();return n.startsWith(q)?0:n.split(/[ (]/).some(w=>w.startsWith(q))?1:n.includes(q)?2:(p.places+' '+p.also).toLowerCase().includes(q)?3:9};
+ return AZ.filter(p=>sc(p)<9).sort((a,b)=>sc(a)-sc(b)||a.name.localeCompare(b.name));
 }
-const best=()=>{const q=S.q.trim().toLowerCase(),m=matches();return q.length>=3&&m[0]&&m[0].name.toLowerCase().startsWith(q)?m[0]:null};
-function renderPlaces(){
+function renderList(){
+ const ul=$('plist');
+ ul.hidden=!listOpen;$('q').setAttribute('aria-expanded',listOpen);$('qBtn').setAttribute('aria-expanded',listOpen);
+ if(!listOpen){ul.innerHTML='';return}
  const m=matches();
- $('places').innerHTML=m.length?m.map(p=>'<button class="chip" data-p="'+p.id+'" aria-pressed="'+(p.id===S.place)+'">'+esc(p.name)+'</button>').join('')+(S.q.trim()?'':'<button class="chip" data-more="1">More places in China</button>')
-  :'<span style="color:var(--headmute)">No match yet. Try a country, such as China, Japan or Vietnam.</span>';
+ if(act>=m.length)act=m.length-1;
+ ul.innerHTML=m.length?m.map((p,i)=>'<li role="option" id="opt'+i+'" data-p="'+p.id+'" aria-selected="'+(i===act||(act<0&&p.id===S.place))+'"><b>'+esc(p.name)+'</b><small>'+esc(p.area?'China, '+p.area:p.places)+'</small></li>').join('')
+  :'<li class="none">No match. Try a country, such as Japan, or a city, such as London.</li>';
+ if(act>=0){$('q').setAttribute('aria-activedescendant','opt'+act);const a=$('opt'+act);if(a)a.scrollIntoView({block:'nearest'})}else $('q').removeAttribute('aria-activedescendant');
 }
+function openList(){listOpen=true;renderList()}
+function closeList(){listOpen=false;typed='';act=-1;renderList();showPlaceName()}
+function showPlaceName(){if(document.activeElement!==$('q')||!listOpen)$('q').value=byId[S.place]?byId[S.place].name:''}
+function choose(id){if(!byId[id])return;S.focus=null;S.place=id;S.days=null;save();listOpen=false;typed='';act=-1;$('q').blur();render()}
 
 function sync(){
  $('mWhere').setAttribute('aria-pressed',S.mode==='where');$('mWhen').setAttribute('aria-pressed',S.mode==='when');
  $('whereBox').hidden=S.mode!=='where';$('whenBox').hidden=S.mode!=='when';
  $('mDates').setAttribute('aria-pressed',S.mode==='dates');$('datesBox').hidden=S.mode!=='dates';
  if(document.activeElement!==$('start'))$('start').value=S.start||'';
- $('q').value=S.q;renderPlaces();
+ showPlaceName();renderList();
  for(const b of $('months').querySelectorAll('button'))b.setAttribute('aria-pressed',Number(b.dataset.m)===S.month);
  $('lens').hidden=S.mode==='where'&&!byId[S.place];
  if(document.activeElement!==$('days'))$('days').value=curDays();
@@ -465,7 +685,7 @@ function calHTML(w){
  for(let m=a;m<=b;m++){
   const off=(new Date(D(m+1,1)).getUTCDay()+6)%7,n=new Date(Date.UTC(Y,m+1,0)).getUTCDate();
   out+='<h4>'+MONL[m]+' '+Y+'</h4><div class="g">'+['M','T','W','T','F','S','S'].map(x=>'<span class="hd">'+x+'</span>').join('')+'<span></span>'.repeat(off);
-  for(let d=1;d<=n;d++){const x=dm.get(D(m+1,d));const k=x?(S.ignoreSG&&x.k==='l'?'f':x.k==='i'||x.k==='a'?'a':x.k):'';out+='<span class="'+(x?'d '+k:'o')+'"'+(x&&x.h?' title="'+esc(x.h.name)+'"':'')+'>'+d+'</span>'}
+  for(let d=1;d<=n;d++){const x=dm.get(D(m+1,d));const k=x?(S.ignoreSG&&x.k==='l'?'f':x.k==='i'||x.k==='a'?'a':x.k):'';out+='<span class="'+(x?'d '+k:'o')+'"'+(x&&x.h?' title="'+esc(x.h.name+(x.h.est?' (estimate)':''))+'"':'')+'>'+d+'</span>'}
   out+='</div>';
  }
  return out+legend()+'</div>';
@@ -490,28 +710,28 @@ const legend=()=>'<div class="legend">'+(S.ignoreSG?'':'<span style="--k:var(--l
 
 function renderWhere(){
  const p=byId[S.place];
- if(!p){$('results').innerHTML='<div class="empty">Type or tap a place above to see its best dates.</div>';return}
+ if(!p){$('results').innerHTML='<div class="empty">Type a place above, or tap \u25be to pick one from the list, to see its best dates.</div>';return}
  const L=curL();
  let ws=windows(p,L,opts(4));
  const fm=S.focus&&S.focus.id===S.place?S.focus.m:-1;
  const fw=fm>=0?windows(p,L,opts(1,{month:fm,keepOff:true}))[0]:null;
  if(fw){ws=[fw,...windows(p,L,opts(6)).filter(w=>Math.abs(w.s-fw.s)>=10*MS&&Math.abs(w.e-fw.e)>=10*MS)].slice(0,5);fw.badge='Your '+MONL[fm]+' dates';fw.mine=true;if(ws[1])ws[1].badge='Best pick'}else if(ws[0])ws[0].badge='Best pick';
  const first=ws[0];ws.sort((a,b)=>a.s-b.s);const def=Math.max(0,ws.indexOf(first));
- const key=[S.place,L.n,S.hideAvoid,S.lieu,S.afterWork,S.ignoreSG,fm].join('|');
+ const key=[Y,S.place,L.n,S.hideAvoid,S.lieu,S.afterWork,S.ignoreSG,fm].join('|');
  if(key!==pickKey){pick=def;pickKey=key}
  if(pick>=ws.length)pick=def;
  curWs=ws;
  const cs=crowdsFor(p).filter(x=>x.w!=='SG').sort((a,b)=>a.s-b.s);
  const conf={h:'high',m:'moderate',l:'low'};
  const rng=x=>x.s===x.e?fmt(x.s):fmtRange(x.s,x.e);
- const notes=p.months?['Best season: '+MS2(p.months)+'. '+p.note]:DATA.notes[p.cc]||[];
+ const notes=p.months?['Best season: '+MS2(p.months)+'. '+p.note]:(DATA.notes[p.cc]||[]).concat(p.grp?DATA.notes[p.grp]||[]:[]);
  const cn=P.filter(x=>x.area);
  $('results').innerHTML=
- '<div class="rhead"><h2>'+esc(p.area?'China: '+p.name:p.name)+', '+L.n.toLowerCase()+'</h2><p>'+(p.area?'':esc(p.places)+'. ')+'Flight: '+esc(p.flight)+'.'+(S.days?'':' Trip length suggested for this place.')+(fw?' Your '+MONL[fm]+' dates are marked in blue, with the best dates in the rest of the year around them, in date order.':'')+'</p></div>'+
+ '<div class="rhead"><h2>'+esc(p.area?'China: '+p.name:p.name)+', '+L.n.toLowerCase()+(YD.official?'':' in '+Y)+'</h2><p>'+(p.area?'':esc(p.places)+'. ')+'Flight: '+esc(p.flight)+'.'+(S.days?'':' Trip length suggested for this place.')+(fw?' Your '+MONL[fm]+' dates are marked in blue, with the best dates in the rest of the year around them, in date order.':'')+'</p></div>'+
  (ws.length?'<div class="res"><div>'+ws.map((w,i)=>windowCard(w,i,p,true)).join('')+'</div><aside class="calside" aria-label="Calendar">'+calHTML(ws[pick])+'</aside></div>':'<div class="empty">No dates fit. Untick "Skip crowded dates" under Leave settings.</div>')+
  (p.id==='cn'?'<div class="panel"><p><b>Holidays are the same across China, but the best season is not.</b> Type a place, such as Chengdu or Harbin, to see dates in its best season. The usual best months:</p>'+cn.map(r=>'<div class="season"><b>'+esc(r.name)+'</b><span>'+MS2(r.months)+'</span></div>').join('')+'</div>':'')+
  (notes.length?'<div class="panel">'+notes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</div>':'')+
- '<details class="more"><summary>'+esc(p.cc==='CN'?'China':p.name)+' holidays and crowds in 2027</summary><ul class="ev in">'+cs.map(x=>'<li><b>'+rng(x)+'</b><span>'+(LVL[x.lvl]?'<span class="tag '+x.lvl+'">'+LVL[x.lvl]+'</span> ':'')+esc(x.label)+(x.w==='ASIA'?' (China)':'')+(x.unc?'<span class="unc">unconfirmed</span>':'')+' <span class="small">\u00b7 '+conf[x.conf]+' confidence</span></span></li>').join('')+'</ul></details>';
+ '<details class="more"><summary>'+esc(p.cc==='CN'?'China':p.name)+' holidays and crowds in '+Y+'</summary><ul class="ev in">'+cs.map(x=>'<li><b>'+rng(x)+'</b><span>'+(LVL[x.lvl]?'<span class="tag '+x.lvl+'">'+LVL[x.lvl]+'</span> ':'')+esc(x.label)+(x.w==='ASIA'?' (China)':'')+(x.unc?'<span class="unc">unconfirmed</span>':'')+' <span class="small">\u00b7 '+conf[x.conf]+' confidence</span></span></li>').join('')+'</ul></details>';
 }
 
 function renderWhen(){
@@ -521,19 +741,19 @@ function renderWhen(){
  const h=holsIn(m);
  const good=rows.filter(r=>r.w.lvl<2&&!r.w.off),rest=rows.filter(r=>r.w.lvl>=2||r.w.off);
  const row=r=>'<button class="row" data-p="'+r.p.id+'"><b>'+esc(r.p.area?r.p.name+', China':r.p.name)+'</b><span class="lv"><b>'+(S.ignoreSG?r.w.len:r.w.leave)+'</b><small>'+(S.ignoreSG?'days':'leave '+(r.w.leave===1?'day':'days'))+'</small></span><span class="when">'+fmtRange(r.w.s,r.w.e)+' \u00b7 '+pl(r.w.len,'day')+'</span>'+tags(r.w,r.p,true)+'</button>';
- $('results').innerHTML='<div class="rhead"><h2>'+MONL[m]+', '+L.n.toLowerCase()+'</h2><p>'+(h.length?'Holidays this month: '+esc(h.join(', '))+'. ':'')+'Tap a place for all its dates.</p></div>'+
+ $('results').innerHTML='<div class="rhead"><h2>'+MONL[m]+' '+Y+', '+L.n.toLowerCase()+'</h2><p>'+(h.length?'Holidays this month: '+esc(h.join(', '))+(HOL.some(x=>x.est&&new Date(x.t).getUTCMonth()===m)?' (estimated)':'')+'. ':'')+'Tap a place for all its dates.</p></div>'+
   (rows.length?'<div class="rows">'+good.slice(0,10).map(row).join('')+'</div>'+
    (good.length>10?'<details class="more"><summary>More places that fit '+MONL[m]+' ('+(good.length-10)+')</summary><div class="rows in">'+good.slice(10).map(row).join('')+'</div></details>':'')+
    (rest.length?'<details class="more"><summary>Crowded or out of season in '+MONL[m]+' ('+rest.length+')</summary><div class="rows in">'+rest.map(row).join('')+'</div></details>':'')
-  :'<div class="empty">No dates left in '+MONL[m]+' 2027 for this length. Dates less than four weeks away are skipped.</div>');
+  :'<div class="empty">No dates left in '+MONL[m]+' '+Y+' for this length. Dates less than four weeks away are skipped.</div>');
 }
 
 function renderDates(){
  const n=curDays(),s=S.start?Date.parse(S.start):NaN;
  const head='<div class="rhead"><h2>Your dates, '+pl(n,'day').toLowerCase()+'</h2><p>Leave needed for the days you pick, counting Singapore public holidays.</p></div>';
- if(isNaN(s)||s<D(1,1)||s>END){$('results').innerHTML=head+'<div class="empty">Pick the day you fly out, in 2027, and how many days you want to go.</div>';return}
+ if(isNaN(s)||s<D(1,1)||s>END){$('results').innerHTML=head+'<div class="empty">Pick the day you fly out, in '+Y+', and how many days you want to go.</div>';return}
  const e=s+(n-1)*MS;
- if(e>END){$('results').innerHTML=head+'<div class="empty">That trip runs into 2028, past the holidays this planner knows. Pick fewer days or an earlier first day.</div>';return}
+ if(e>END){$('results').innerHTML=head+'<div class="empty">That trip runs past the end of '+Y+'. Pick fewer days or an earlier first day.</div>';return}
  const days=[];let leave=0,sat=0;
  for(let i=0;i<n;i++){const t=s+i*MS,dw=new Date(t).getUTCDay(),h=S.ignoreSG?null:holAt.get(t);let k=dw===0||dw===6?'w':'f';if(h){k='h';if(h.sat)sat++}else if(k==='f'){k='l';leave++}days.push({t,k,h})}
  if(S.afterWork&&days[0].k==='l'){days[0].k='a';leave--}
@@ -543,38 +763,64 @@ function renderDates(){
  const lv=days.filter(d=>d.k==='l').map(d=>fmt(d.t));
  const hs=[...new Set(days.filter(d=>d.h).map(d=>d.h.name.replace(/ \(.*\)/,'')))];
  const info=CROWDS.filter(x=>x.w==='SG'&&x.s<=e&&x.e>=s);
+ const est=days.some(d=>d.h&&d.h.est);
  const mo=new Date(s).getUTCMonth();
  $('results').innerHTML=head+'<div class="res"><div><article class="win top1"><div class="wtop"><div><h3>'+fmtRange(s,e)+'</h3><p>'+pl(n,'day')+' away'+(hs.length?', using '+esc(hs.join(' and ')):S.ignoreSG?'':', no public holidays')+'</p></div>'+
   '<span class="lv"><b>'+(S.ignoreSG?n:leave)+'</b><small>'+(S.ignoreSG?'days':'leave '+(leave===1?'day':'days'))+'</small></span></div>'+
   '<div class="calin">'+calHTML(w)+'</div>'+
   (S.ignoreSG?'':'<p class="small" style="margin:0">'+(lv.length?'Take leave: '+esc(lv.join(', ')):'No leave needed')+(days.some(d=>d.k==='a')?'. First day free, you fly after work':'')+(days.some(d=>d.k==='i')?'. Day in lieu used for a Saturday holiday':'')+'.</p>')+
-  (info.length?'<div class="tags">'+info.map(x=>'<span class="tag info">'+esc(x.label)+'</span>').join('')+'</div>':'')+
+  (info.length||est?'<div class="tags">'+(est?'<span class="tag caution">Uses an estimated '+Y+' holiday</span>':'')+info.map(x=>'<span class="tag info">'+esc(x.label)+'</span>').join('')+'</div>':'')+
   '<button class="link" data-when="'+mo+'">Places that suit '+MONL[mo]+'</button></article></div><aside class="calside" aria-label="Calendar">'+calHTML(w)+'</aside></div>';
 }
-function render(){sync();(S.mode==='where'?renderWhere:S.mode==='dates'?renderDates:renderWhen)();snap()}
+function goTo(sel){
+ const el=document.querySelector(sel);if(!el)return false;
+ const y=()=>Math.max(0,el.getBoundingClientRect().top+(window.scrollY||window.pageYOffset||0)-12);
+ const go=()=>{try{window.scrollTo({top:y(),behavior:'smooth'})}catch(e){window.scrollTo(0,y())}
+  setTimeout(()=>{const t=el.getBoundingClientRect().top,de=document.documentElement;
+   if(Math.abs(t-12)>40&&window.innerHeight+(window.scrollY||window.pageYOffset||0)<de.scrollHeight-2)window.scrollTo(0,y())},800)};
+ requestAnimationFrame(()=>requestAnimationFrame(go));
+ return true;
+}
+function render(){sync();(S.mode==='where'?renderWhere:S.mode==='dates'?renderDates:renderWhen)()}
 
 /* ---------- events ---------- */
+$('years').addEventListener('click',e=>{const b=e.target.closest('button[data-y]');if(!b)return;const y=Number(b.dataset.y);if(y===Y)return;S.year=y;if(S.start&&!S.start.startsWith(y+'-'))S.start='';save();setYear(y);renderYear();render()});
 $('mWhere').onclick=()=>{S.focus=null;S.mode='where';save();render()};
 $('mWhen').onclick=()=>{S.mode='when';save();render()};
 $('mDates').onclick=()=>{S.mode='dates';save();render()};
 $('start').addEventListener('change',e=>{S.start=e.target.value;save();render()});
-$('q').addEventListener('input',e=>{S.q=e.target.value;renderPlaces();const b=best();if(b&&S.place!==b.id){S.focus=null;S.place=b.id;S.days=null;save();render();$('q').focus()}});
-$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const m=matches();if(m[0]){S.focus=null;S.place=m[0].id;S.days=null;save();render()}}});
-$('places').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.more){S.q='China';$('q').value='China';renderPlaces();return}S.focus=null;S.place=b.dataset.p;S.days=null;save();render()});
+const q=$('q');
+q.addEventListener('focus',()=>{typed='';act=-1;openList();try{q.select()}catch(e){}});
+q.addEventListener('input',()=>{typed=q.value;act=-1;openList();
+ // pick at once when only one place fits what was typed (3+ letters), or the name is typed in full
+ const t=typed.trim().toLowerCase(),m=matches();
+ if(t.length>=3&&(m.length===1||(m[0]&&m[0].name.toLowerCase()===t)))choose(m[0].id);
+});
+q.addEventListener('keydown',e=>{
+ const m=matches();
+ if(e.key==='ArrowDown'){e.preventDefault();if(!listOpen)openList();act=Math.min(m.length-1,act+1);renderList()}
+ else if(e.key==='ArrowUp'){e.preventDefault();act=Math.max(0,act-1);renderList()}
+ else if(e.key==='Enter'){e.preventDefault();const p=m[act>=0?act:0];if(p&&typed.trim()||act>=0)choose(p.id);else closeList()}
+ else if(e.key==='Escape'){closeList();q.blur()}
+});
+$('qBtn').addEventListener('click',()=>{if(listOpen)closeList();else{typed='';act=-1;openList()}});
+$('plist').addEventListener('mousedown',e=>e.preventDefault());
+$('plist').addEventListener('click',e=>{const li=e.target.closest('li[data-p]');if(li)choose(li.dataset.p)});
+document.addEventListener('pointerdown',e=>{if(listOpen&&!e.target.closest('.combo'))closeList()});
 $('months').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.month=Number(b.dataset.m);save();render()}});
 $('days').addEventListener('input',e=>{const n=Math.round(+e.target.value);if(n>=2&&n<=30){S.days=n;save();render()}});
 $('days').addEventListener('blur',()=>{$('days').value=curDays()});
 $('results').addEventListener('click',e=>{
- const r=e.target.closest('[data-p]');if(r){S.focus=S.mode==='when'?{id:r.dataset.p,m:S.month}:null;S.mode='where';S.place=r.dataset.p;S.q='';save();render();const mn=S.focus&&document.querySelector('#results .win.mine');if(mn)requestAnimationFrame(()=>mn.scrollIntoView({behavior:'smooth',block:'start'}));else scrollTo({top:0,behavior:'smooth'});return}
+ const r=e.target.closest('[data-p]');if(r){S.focus=S.mode==='when'?{id:r.dataset.p,m:S.month}:null;S.mode='where';S.place=r.dataset.p;save();render();if(!(S.focus&&goTo('#results .win.mine')))scrollTo({top:0,behavior:'smooth'});return}
  const w=e.target.closest('[data-when]');if(w){S.mode='when';S.month=Number(w.dataset.when);save();render();scrollTo({top:0,behavior:'smooth'});return}
  const k=e.target.closest('[data-pick]');if(k)setPick(Number(k.dataset.pick))
 });
 for(const k of ['hideAvoid','lieu','afterWork','ignoreSG'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;save();render()});
 
-function snap(){}
-function start(d){if(d&&d.S)S={...S,...d.S};if(S.place&&!byId[S.place])S.place='';if(S.len&&!LENS[S.len])S.days=null;render()}
-start({});
+function start(){if(!DATA.years[S.year])S.year=YEARS[0];if(S.place&&!byId[S.place])S.place='';if(S.len&&!LENS[S.len])S.days=null;setYear(S.year);renderYear();render()}
+start();
 }
 </script>
+
 </body>
 </html>
